@@ -47,7 +47,7 @@ Molecular evaluation uses a separate stratified 15% hold-out. It compares frozen
 The distillation objective is:
 
 ```math
-\mathcal{L} = \mathcal{L}_{\mathrm{BCE}} + \alpha T^2 D_{\mathrm{KL}}\left(p_T^{(T)} \parallel p_S^{(T)}\right) + \beta \operatorname{MSE}\left(g(h_S), z_T\right)
+\mathcal{L} = \mathcal{L}_{\mathrm{BCE}} + \alpha T^2 D_{\mathrm{KL}}\left(p_T^{(T)} \parallel p_S^{(T)}\right) + \beta \mathrm{MSE}\left(g(h_S), z_T\right)
 ```
 
 Here, the temperature is 2; inner cross-validation selects α from {0, 0.25, 0.5}, and primary S2 experiments use β = 0.1. S0 sets α = β = 0; S1 sets β = 0. Teacher probes are refitted within every outer/inner imaging fold, excluding held-out and reserved development-test patients, and remain frozen during student training. All eligible labelled MRI training patients contribute to BCE; only eligible paired patients contribute to distillation.
