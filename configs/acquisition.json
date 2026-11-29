@@ -1,0 +1,33 @@
+{
+  "schema_version": "0.1",
+  "stage": "technical",
+  "dry_run": true,
+  "max_patients": 15,
+  "max_patients_per_cohort": 5,
+  "max_download_bytes": 10737418240,
+  "unknown_size_policy": "block",
+  "seed": 42,
+  "cohorts": {
+    "UPENN-GBM": {
+      "source_url": "https://www.cancerimagingarchive.net/collection/upenn-gbm/",
+      "release": "unknown",
+      "metadata_verified": false,
+      "subset_access_verified": false,
+      "license_verified": false
+    },
+    "UTSW-Glioma": {
+      "source_url": "https://www.cancerimagingarchive.net/collection/utsw-glioma/",
+      "release": "unknown",
+      "metadata_verified": false,
+      "subset_access_verified": false,
+      "license_verified": false
+    },
+    "UCSF-PDGM": {
+      "source_url": "https://www.cancerimagingarchive.net/collection/ucsf-pdgm/",
+      "release": "unknown",
+      "metadata_verified": false,
+      "subset_access_verified": false,
+      "license_verified": false
+    }
+  }
+}

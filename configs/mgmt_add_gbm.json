@@ -1,0 +1,61 @@
+{
+  "written_utc": "2026-11-01T02:25:04.119854+00:00",
+  "status": "post hoc (after the UCSF opening), pre-specified before any run with TCGA-GBM; exploratory; cannot change the frozen result",
+  "question": "H3: does adding 63 MGMT-labelled TCGA-GBM patients (BraTS-TCGA-GBM, 55 IDH-wildtype) to training improve MGMT prediction in UTSW and UPenn?",
+  "design": "augmentation only: the 483 development patients keep the 5x5 folds of scripts/mgmt_cv.py; every training fold (outer and inner) additionally receives all labelled TCGA-GBM patients (IDH-mutant ones dropped where the population excludes IDH-mutant); TCGA-GBM is never evaluated, so predictions, metric and folds are identical to the reference runs and deltas are paired patient by patient",
+  "split_file": "splits/mgmt_dev_split_v3.csv (v2 rows unchanged + tcga_gbm rows with split 'train_extra')",
+  "labels": "data/manifests/labels_tcga_gbm.csv (scripts/audit_tcga_gbm_package.py)",
+  "metric": "primary = mean within-cohort AUROC (UTSW, UPenn) on repeat-averaged logits; paired bootstrap 2000 draws within cohort (scripts/compare_distillation.py:delta); IDH-wildtype delta alongside",
+  "configs": [
+    {
+      "id": "G01",
+      "level": "image",
+      "protocol": "ssl:head:all",
+      "reference": "I06 (outputs/tmonet_mri_distill_v1/image_runs/I06)",
+      "checkpoints": [
+        3,
+        5,
+        10,
+        15,
+        20,
+        25,
+        30
+      ]
+    },
+    {
+      "id": "G02",
+      "level": "image",
+      "protocol": "ssl:head:idh_wildtype",
+      "reference": "cv_shortlist_b ssl__head__idh_wildtype (frozen candidate's protocol)",
+      "checkpoints": [
+        3,
+        5,
+        10,
+        15,
+        20,
+        25,
+        30
+      ]
+    },
+    {
+      "id": "G03",
+      "level": "embedding",
+      "backbone": "neurovfm_pretrained",
+      "population": "all",
+      "reference": "C005 (CPU rerun)"
+    },
+    {
+      "id": "G04",
+      "level": "embedding",
+      "backbone": "resnet_ssl",
+      "population": "all",
+      "reference": "C001 (CPU rerun)"
+    }
+  ],
+  "image_checkpoint_rule": "each arm at its own best repeat-mean CV checkpoint (as in all earlier CV work); full curves reported",
+  "embedding_rule": "S0 student of scripts/train_mri_distillation.py, epochs chosen by inner 3-fold CV, 3 student seeds, CPU",
+  "decision_rule": "H3 supported if, for at least one image protocol, delta > 0 with the 95% CI excluding 0 and the IDH-wildtype delta > 0; otherwise not supported. Four comparisons; Holm over them",
+  "seeds": "image 42 + 100 r + k (as the references); student seeds 0, 1, 2",
+  "test_split_used": false,
+  "ucsf_used": false
+}

@@ -1,0 +1,48 @@
+{
+  "written_utc": "2026-11-01T02:12:15.464005+00:00",
+  "status": "post hoc, added 2026-11-01 after I07 - I06 = +0.012 [-0.004, +0.028] was seen; exploratory controls, not part of the pre-specified grid or its Holm family",
+  "question": "is the I07 gain teacher-specific transfer or regularisation by soft targets on TCGA-LGG patients?",
+  "decision_rule": "transfer only if I07 beats both controls; if a control matches I07, the gain is attributed to soft-target regularisation",
+  "image_configs": [
+    {
+      "id": "I12",
+      "protocol": "ssl:head:all",
+      "arm": "S1_shuffled",
+      "teacher": "tmonet_pooled_embedding",
+      "target_mode": "shuffled",
+      "alpha": 0.5,
+      "temperature": 2.0,
+      "existing_s0_run": null,
+      "checkpoints": [
+        3,
+        5,
+        10,
+        15,
+        20,
+        25,
+        30
+      ],
+      "note": "I07 with teacher targets permuted within MGMT class among paired training patients (seed 42 + 100 r + k)"
+    },
+    {
+      "id": "I13",
+      "protocol": "ssl:head:all",
+      "arm": "S1_class_mean",
+      "teacher": "tmonet_pooled_embedding",
+      "target_mode": "class_mean",
+      "alpha": 0.5,
+      "temperature": 2.0,
+      "existing_s0_run": null,
+      "checkpoints": [
+        3,
+        5,
+        10,
+        15,
+        20,
+        25,
+        30
+      ],
+      "note": "I07 with each paired training patient's target replaced by the mean teacher probability of its MGMT class in that training fold (label smoothing with teacher-derived strength)"
+    }
+  ]
+}

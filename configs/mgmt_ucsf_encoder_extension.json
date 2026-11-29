@@ -1,0 +1,71 @@
+{
+  "name": "UCSF external evaluation of the four frozen T1ce+FLAIR encoders (exploratory extension)",
+  "created": "2026-11-03",
+  "status": "exploratory extension of external testing; no success criterion; UCSF already opened for M1-M3 and M4",
+  "preregistration_main_sha256": "0eca15b2b98c2e61f4729c7e2b360400fa76c98291738f96fb786514eb21e3d1",
+  "addendum": "reports/ucsf_preregistration_amendment3.md",
+  "encoders": {
+    "neurovfm_pretrained": {
+      "cv_config": "C005",
+      "weights": "external_models/full/neurovfm/pytorch_model.bin",
+      "fitted_model": "reused: M4, outputs/mgmt_frozen_neurovfm_v1/ (sealed, already opened)",
+      "weights_sha256": "744cf058edf34be85118dd2b5410da6fa50dc0ebad648c73ead86eceb1398fc7"
+    },
+    "neurovfm_adapted": {
+      "cv_config": "C007",
+      "weights": "outputs/models/mgmt_t1ce_flair_neurovfm/student_final.bin",
+      "fitted_model": "new: outputs/mgmt_ucsf_encoder_extension/neurovfm_adapted/",
+      "weights_sha256": "6225e6d451983d64928c1fb9bbc098e039bfc365fa44ecf0f7daafadbaea53b1"
+    },
+    "resnet_ssl": {
+      "cv_config": "C001",
+      "weights": "outputs/models/mgmt_t1ce_flair_resnet18_vicreg/encoder_final.pt",
+      "fitted_model": "new: outputs/mgmt_ucsf_encoder_extension/resnet_ssl/",
+      "weights_sha256": "b5308c7ebefae9aee4260bb228724a6cc4624b4ec8af70cc9ea04761c4650103"
+    },
+    "resnet_untrained": {
+      "cv_config": "C003",
+      "weights": "outputs/models/mgmt_t1ce_flair_resnet18_vicreg/encoder_untrained_seed42.pt",
+      "fitted_model": "new: outputs/mgmt_ucsf_encoder_extension/resnet_untrained/",
+      "weights_sha256": "92bbb47e4b0287f9a7b866a01640532dc9689f71a9d367682b5ec6718f10b7cf"
+    }
+  },
+  "embedding_export": {
+    "script": "scripts/export_t1ce_flair.py --backbone <encoder> --cohort ucsf",
+    "script_sha256": "3c6a4d138486c3fa683f917ce2a1b1f572260ef187f74b0158703ea4fb80de5b",
+    "preprocessing_configs": {
+      "resnet": "configs/mgmt_t1ce_flair_resnet18_vicreg.json",
+      "neurovfm": "configs/mgmt_t1ce_flair_neurovfm.json"
+    },
+    "notes": "frozen encoders, inference only, no labels or masks; same script and code hash as the development embeddings"
+  },
+  "final_fit": {
+    "procedure": "identical to M4 (scripts/mgmt_freeze_neurovfm.py train): S0 MLP student of scripts/train_mri_distillation.py:fit_predict, no distillation (alpha = beta = 0)",
+    "training_set": "483 development patients (train + validation, MGMT known, IDH-mutant included; UTSW, UPenn, TCGA-LGG)",
+    "standardisation": "mean / SD of the 483 training embeddings, applied unchanged to UCSF",
+    "epoch_rule": "inner 3-fold CV on the 483 (inner_folds r=0, k=0, StratifiedKFold seed 1000, strata cohort x MGMT), student seed 0; epochs in {50,100,200,400} maximising mean within-cohort AUROC (UTSW, UPenn); ties to fewer epochs",
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "aggregation": "mean of the 3 seed logits (no sigmoid, no recalibration, no direction flip)",
+    "device": "cpu",
+    "code_path_check": "the new freeze code is run once for neurovfm_pretrained and must reproduce M4's sealed UCSF logits_by_seed"
+  },
+  "eligibility": {
+    "rule": "pre-operative UCSF-PDGM exams (amendment 1; follow-up exams excluded) with a row in data/manifests/labels_ucsf.csv and a numeric 'MGMT index' in data/metadata/UCSF-PDGM-metadata_v5.csv; label = index >= 9",
+    "expected_n": 407,
+    "note": "n is computed, then compared with the archived 407 / 166; the same patients for all four encoders"
+  },
+  "bootstrap": {
+    "implementation": "scripts/score_mgmt_prereg.py:bootstrap (pooled AUROC, one group)",
+    "draws": 2000,
+    "seed": 42,
+    "redraw": "single-class draws redrawn",
+    "interval": "percentile 95%",
+    "paired": "all four encoders on the same draws",
+    "multiplicity_note": "descriptive; with M1, M2, M4 and these three new models, six MRI models have been scored on UCSF (Bonferroni level would be 99.17%, recorded in results.json for reference)"
+  },
+  "built_in_check": "neurovfm_pretrained must reproduce the archived M4 AUROC 0.5445 [0.489, 0.601] exactly"
+}

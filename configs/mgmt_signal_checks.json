@@ -1,0 +1,19 @@
+{
+  "written_utc": "2026-11-01T07:20:30Z",
+  "status": "pre-specified before any run; exploratory CV analyses after the UCSF openings; no development-test or UCSF data",
+  "learning_curve": {
+    "question": "Does CV performance still rise with more training patients (supports 'more data would help')?",
+    "configs": ["C005", "C001"],
+    "primary_config": "C005",
+    "fractions": [0.25, 0.5, 0.75, 1.0],
+    "subsampling": "inside each outer training fold of the 5x5 CV, per stratum (cohort x MGMT), nested prefixes of one random order (seed 5000 + 100 r + k), ceil(fraction x stratum size); evaluation folds unchanged (all 483 scored)",
+    "training": "unchanged S0 procedure of scripts/train_mri_distillation.py on the subset (inner 3-fold epoch choice, seeds 0-2); fraction 1.0 must reproduce the stored run",
+    "readout": "primary on repeat-averaged logits per fraction; paired bootstrap delta (1.0 - 0.5) and (1.0 - 0.75) as in compare_distillation.py",
+    "interpretation": "a rising curve at 1.0 (delta 1.0 - 0.75 > 0) supports more training data; a flat curve from 0.5 to 1.0 does not"
+  },
+  "selection_aware_permutation": {
+    "question": "Is C005's CV signal significant after accounting for choosing it as the best of the 8 S0 configurations?",
+    "max_statistic": "labels permuted within UTSW and within UPenn (10,000 permutations, seed 20261102) against the fixed repeat-averaged out-of-fold logits of C001-C008; p = share of permutations whose maximum primary over the 8 configs >= C005's observed primary. Sensitivity family: all 120 embedding configs",
+    "full_retraining": "100 permutations (seed 20261103): labels permuted within each cohort (UTSW, UPenn, TCGA-LGG), the whole C005 pipeline rerun (outer folds, inner epoch choice, 3 seeds), primary on repeat-averaged logits; p = (1 + #null >= observed) / 101 (resolution 0.0099). Checks that the fixed-prediction test is not anti-conservative"
+  }
+}

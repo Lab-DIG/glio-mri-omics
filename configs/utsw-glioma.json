@@ -1,0 +1,53 @@
+{
+  "dataset": "UTSW-Glioma",
+  "release": "unknown",
+  "source_url": "https://www.cancerimagingarchive.net/collection/utsw-glioma/",
+  "retrieved_at": "unknown",
+  "mapping_reviewed": true,
+  "evidence_url": "data/metadata/UTSW_Glioma_Metadata-2-1.tsv",
+  "delimiter": "\t",
+  "columns": {
+    "patient_id": "Subject ID",
+    "exam_id": "Subject ID",
+    "diagnosis_original": "Tumor Type",
+    "grade_original": "Tumor Grade",
+    "idh_status": "IDH",
+    "mgmt_status": "MGMT",
+    "baseline_or_followup": "Operation Status",
+    "has_t1": "T1",
+    "has_t1ce": "T1GD",
+    "has_t2": "T2",
+    "has_flair": "T2FLAIR"
+  },
+  "documented_constants": {},
+  "constant_evidence": {},
+  "value_maps": {
+    "baseline_or_followup": {
+      "PRE": "preoperative"
+    },
+    "grade_original": {
+      "NA": "unknown"
+    },
+    "idh_status": {
+      "NA": "unknown"
+    },
+    "mgmt_status": {
+      "NA": "unknown"
+    },
+    "has_t1": {
+      "Available": "true"
+    },
+    "has_t1ce": {
+      "Available": "true"
+    },
+    "has_t2": {
+      "Available": "true"
+    },
+    "has_flair": {
+      "Available": "true"
+    }
+  },
+  "label_mapping_version": "unreviewed-v0",
+  "exam_identity_note": "Subject record proxy only. No independent exam ID provided; image linkage pending.",
+  "mapping_review_scope": "Local table headers and values only; official release and diagnosis harmonization unverified"
+}

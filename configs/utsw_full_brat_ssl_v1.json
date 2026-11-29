@@ -1,0 +1,15 @@
+{
+  "model": "brat_densenet169_frozen_teacher",
+  "input_size": [32, 256, 256],
+  "modality_order": ["t1ce", "t1", "t2", "flair"],
+  "batch_size": 4,
+  "epochs": 5,
+  "learning_rate": 0.0001,
+  "weight_decay": 0.00001,
+  "noise_std": 0.02,
+  "seed": 42,
+  "device": "auto",
+  "trainable_scope": "denseblock4_norm5",
+  "validation_view_seed": 10042,
+  "progress_every_batches": 10
+}

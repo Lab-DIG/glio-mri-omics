@@ -1,0 +1,6 @@
+diagnosis_original,grade_original,classification_version,label_harmonized,evidence_url
+"Glioblastoma, IDH-wildtype",4,WHO 2021,GBM,data/metadata/UCSF-PDGM-metadata_v5.csv; explicit WHO 2021 diagnosis and grade columns
+"Astrocytoma, IDH-mutant",2,WHO 2021,historical_LGG,data/metadata/UCSF-PDGM-metadata_v5.csv; explicit WHO 2021 diagnosis and grade columns
+"Astrocytoma, IDH-mutant",3,WHO 2021,historical_LGG,data/metadata/UCSF-PDGM-metadata_v5.csv; explicit WHO 2021 diagnosis and grade columns
+"Oligodendroglioma, IDH-mutant, 1p/19q-codeleted",2,WHO 2021,historical_LGG,data/metadata/UCSF-PDGM-metadata_v5.csv; explicit WHO 2021 diagnosis and grade columns
+"Oligodendroglioma, IDH-mutant, 1p/19q-codeleted",3,WHO 2021,historical_LGG,data/metadata/UCSF-PDGM-metadata_v5.csv; explicit WHO 2021 diagnosis and grade columns

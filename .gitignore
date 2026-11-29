@@ -1,0 +1,53 @@
+# Publish only reviewed code and reusable configuration. Everything else stays local.
+/*
+!/.gitignore
+!/README.md
+!/requirements.txt
+!/requirements-ml.txt
+!/src/
+!/scripts/
+!/tests/
+!/configs/
+!/web/
+!/splits/
+
+# Keep these directories limited to their source formats.
+/src/**
+!/src/**/
+!/src/**/*.py
+/scripts/**
+!/scripts/*.py
+!/scripts/*.sh
+/tests/**
+!/tests/*.py
+/configs/**
+!/configs/*.json
+!/configs/label_mapping.csv
+# Individual scan configurations and generated integrity records stay local.
+/configs/*_case.json
+/configs/*.sha256.json
+/web/**
+!/web/*.html
+!/web/*.css
+!/web/*.js
+/splits/**
+!/splits/README.md
+
+# Generated files and credentials, including inside allowed directories.
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+.env
+.env.*
+*.pem
+*.key
+*.log
+*.pt
+*.pth
+*.ckpt
+*.nii
+*.nii.gz
+*.dcm
+.DS_Store

@@ -1,0 +1,2165 @@
+{
+ "written_utc": "2026-10-31T14:38:22.684654+00:00",
+ "plan": "tmonet_mri_distillation_plan.md",
+ "status": "pre-specified before any teacher target or distillation result exists",
+ "primary_comparison": "S1 - S0, backbone resnet_ssl, teacher tmonet_pooled_embedding, population all, T = 2 (configs flagged primary and their S0 partner); metric: mean within-cohort AUROC (UTSW, UPenn) on the 5x5 CV folds of scripts/mgmt_cv.py, paired bootstrap on repeat-averaged logits",
+ "expected_effect": "about 0: paired patients are 49 TCGA-LGG development patients (41 methylated, 43 IDH-mutant) and none is in UTSW or UPenn, so any primary-metric gain must transfer from LGG to GBM cohorts",
+ "guards": [
+  "a gain counts only if it holds in IDH-wildtype patients (IDH/G-CIMP shortcut risk in LGG)",
+  "S1 must beat S1_shuffled (within-class shuffled targets) to count as patient-specific transfer",
+  "TCGA-LGG AUROC is descriptive only (8 unmethylated paired patients)"
+ ],
+ "multiplicity": "everything except the primary comparison is exploratory; Holm correction over all S1/S2 - S0 comparisons; the total number of configurations is reported",
+ "tuning": "alpha in {0, 0.25, 0.5} and epochs in {50, 100, 200, 400} chosen by inner 3-fold CV in each outer training fold; beta and T fixed per config",
+ "ucsf_upenn": "UCSF was scored once on 2026-10-31 (null); no student is scored on UCSF without a dated amendment, and any such result is post hoc",
+ "teachers": {
+  "tmonet_pooled_embedding": "TMO-Net frozen arm, pooled scheme, embedding probe refitted per fold (PRIMARY teacher)",
+  "tmonet_lgg_embedding": "TMO-Net frozen arm, LGG scheme, embedding probe refitted per fold",
+  "tmonet_pooled_embedding_no_expMGMT": "as primary, probe refitted without exp_MGMT in the encoder input (sensitivity)",
+  "tmonet_pooled_embedding_markers": "TMO-Net embedding + M3 markers (IDH, 1p/19q, subtype), refitted per fold",
+  "markers_only_pooled": "control: logistic on the M3 markers only, refitted per fold (no omics)",
+  "tmonet_partial_pooled_alldata": "TMO-Net partial arm as supplied (fitted on all labelled patients); exploratory, not independent"
+ },
+ "embedding_configs": [
+  {
+   "alphas": [
+    0.0
+   ],
+   "beta": 0.0,
+   "temperature": 2.0,
+   "teacher": null,
+   "population": "all",
+   "primary": false,
+   "backbone": "resnet_ssl",
+   "arm": "S0",
+   "id": "C001",
+   "group": "s0"
+  },
+  {
+   "alphas": [
+    0.0
+   ],
+   "beta": 0.0,
+   "temperature": 2.0,
+   "teacher": null,
+   "population": "idh_wildtype",
+   "primary": false,
+   "backbone": "resnet_ssl",
+   "arm": "S0",
+   "id": "C002",
+   "group": "s0"
+  },
+  {
+   "alphas": [
+    0.0
+   ],
+   "beta": 0.0,
+   "temperature": 2.0,
+   "teacher": null,
+   "population": "all",
+   "primary": false,
+   "backbone": "resnet_untrained",
+   "arm": "S0",
+   "id": "C003",
+   "group": "s0"
+  },
+  {
+   "alphas": [
+    0.0
+   ],
+   "beta": 0.0,
+   "temperature": 2.0,
+   "teacher": null,
+   "population": "idh_wildtype",
+   "primary": false,
+   "backbone": "resnet_untrained",
+   "arm": "S0",
+   "id": "C004",
+   "group": "s0"
+  },
+  {
+   "alphas": [
+    0.0
+   ],
+   "beta": 0.0,
+   "temperature": 2.0,
+   "teacher": null,
+   "population": "all",
+   "primary": false,
+   "backbone": "neurovfm_pretrained",
+   "arm": "S0",
+   "id": "C005",
+   "group": "s0"
+  },
+  {
+   "alphas": [
+    0.0
+   ],
+   "beta": 0.0,
+   "temperature": 2.0,
+   "teacher": null,
+   "population": "idh_wildtype",
+   "primary": false,
+   "backbone": "neurovfm_pretrained",
+   "arm": "S0",
+   "id": "C006",
+   "group": "s0"
+  },
+  {
+   "alphas": [
+    0.0
+   ],
+   "beta": 0.0,
+   "temperature": 2.0,
+   "teacher": null,
+   "population": "all",
+   "primary": false,
+   "backbone": "neurovfm_adapted",
+   "arm": "S0",
+   "id": "C007",
+   "group": "s0"
+  },
+  {
+   "alphas": [
+    0.0
+   ],
+   "beta": 0.0,
+   "temperature": 2.0,
+   "teacher": null,
+   "population": "idh_wildtype",
+   "primary": false,
+   "backbone": "neurovfm_adapted",
+   "arm": "S0",
+   "id": "C008",
+   "group": "s0"
+  },
+  {
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "beta": 0.0,
+   "temperature": 2.0,
+   "teacher": "tmonet_pooled_embedding",
+   "population": "all",
+   "primary": true,
+   "backbone": "resnet_ssl",
+   "arm": "S1",
+   "id": "C009",
+   "group": "s1"
+  },
+  {
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "beta": 0.1,
+   "temperature": 2.0,
+   "teacher": "tmonet_pooled_embedding",
+   "population": "all",
+   "primary": false,
+   "backbone": "resnet_ssl",
+   "arm": "S2",
+   "id": "C010",
+   "group": "s2"
+  },
+  {
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "beta": 0.0,
+   "temperature": 2.0,
+   "teacher": "tmonet_pooled_embedding",
+   "population": "all",
+   "primary": false,
+   "backbone": "resnet_ssl",
+   "arm": "S1_shuffled",
+   "id": "C011",
+   "group": "shuffled"
+  },
+  {
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "beta": 0.0,
+   "temperature": 2.0,
+   "teacher": "tmonet_lgg_embedding",
+   "population": "all",
+   "primary": false,
+   "backbone": "resnet_ssl",
+   "arm": "S1",
+   "id": "C012",
+   "group": "s1"
+  },
+  {
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "beta": 0.1,
+   "temperature": 2.0,
+   "teacher": "tmonet_lgg_embedding",
+   "population": "all",
+   "primary": false,
+   "backbone": "resnet_ssl",
+   "arm": "S2",
+   "id": "C013",
+   "group": "s2"
+  },
+  {
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "beta": 0.0,
+   "temperature": 2.0,
+   "teacher": "tmonet_lgg_embedding",
+   "population": "all",
+   "primary": false,
+   "backbone": "resnet_ssl",
+   "arm": "S1_shuffled",
+   "id": "C014",
+   "group": "shuffled"
+  },
+  {
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "beta": 0.0,
+   "temperature": 2.0,
+   "teacher": "tmonet_pooled_embedding_no_expMGMT",
+   "population": "all",
+   "primary": false,
+   "backbone": "resnet_ssl",
+   "arm": "S1",
+   "id": "C015",
+   "group": "s1"
+  },
+  {
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "beta": 0.1,
+   "temperature": 2.0,
+   "teacher": "tmonet_pooled_embedding_no_expMGMT",
+   "population": "all",
+   "primary": false,
+   "backbone": "resnet_ssl",
+   "arm": "S2",
+   "id": "C016",
+   "group": "s2"
+  },
+  {
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "beta": 0.0,
+   "temperature": 2.0,
+   "teacher": "tmonet_pooled_embedding_no_expMGMT",
+   "population": "all",
+   "primary": false,
+   "backbone": "resnet_ssl",
+   "arm": "S1_shuffled",
+   "id": "C017",
+   "group": "shuffled"
+  },
+  {
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "beta": 0.0,
+   "temperature": 2.0,
+   "teacher": "tmonet_pooled_embedding_markers",
+   "population": "all",
+   "primary": false,
+   "backbone": "resnet_ssl",
+   "arm": "S1",
+   "id": "C018",
+   "group": "s1_other"
+  },
+  {
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "beta": 0.0,
+   "temperature": 2.0,
+   "teacher": "markers_only_pooled",
+   "population": "all",
+   "primary": false,
+   "backbone": "resnet_ssl",
+   "arm": "S1",
+   "id": "C019",
+   "group": "s1_other"
+  },
+  {
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "beta": 0.0,
+   "temperature": 2.0,
+   "teacher": "tmonet_partial_pooled_alldata",
+   "population": "all",
+   "primary": false,
+   "backbone": "resnet_ssl",
+   "arm": "S1",
+   "id": "C020",
+   "group": "s1_other"
+  },
+  {
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "beta": 0.0,
+   "temperature": 2.0,
+   "teacher": "tmonet_pooled_embedding",
+   "population": "idh_wildtype",
+   "primary": false,
+   "backbone": "resnet_ssl",
+   "arm": "S1",
+   "id": "C021",
+   "group": "s1"
+  },
+  {
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "beta": 0.1,
+   "temperature": 2.0,
+   "teacher": "tmonet_pooled_embedding",
+   "population": "idh_wildtype",
+   "primary": false,
+   "backbone": "resnet_ssl",
+   "arm": "S2",
+   "id": "C022",
+   "group": "s2"
+  },
+  {
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "beta": 0.0,
+   "temperature": 2.0,
+   "teacher": "tmonet_pooled_embedding",
+   "population": "idh_wildtype",
+   "primary": false,
+   "backbone": "resnet_ssl",
+   "arm": "S1_shuffled",
+   "id": "C023",
+   "group": "shuffled"
+  },
+  {
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "beta": 0.0,
+   "temperature": 2.0,
+   "teacher": "tmonet_lgg_embedding",
+   "population": "idh_wildtype",
+   "primary": false,
+   "backbone": "resnet_ssl",
+   "arm": "S1",
+   "id": "C024",
+   "group": "s1"
+  },
+  {
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "beta": 0.1,
+   "temperature": 2.0,
+   "teacher": "tmonet_lgg_embedding",
+   "population": "idh_wildtype",
+   "primary": false,
+   "backbone": "resnet_ssl",
+   "arm": "S2",
+   "id": "C025",
+   "group": "s2"
+  },
+  {
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "beta": 0.0,
+   "temperature": 2.0,
+   "teacher": "tmonet_lgg_embedding",
+   "population": "idh_wildtype",
+   "primary": false,
+   "backbone": "resnet_ssl",
+   "arm": "S1_shuffled",
+   "id": "C026",
+   "group": "shuffled"
+  },
+  {
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "beta": 0.0,
+   "temperature": 2.0,
+   "teacher": "tmonet_pooled_embedding_no_expMGMT",
+   "population": "idh_wildtype",
+   "primary": false,
+   "backbone": "resnet_ssl",
+   "arm": "S1",
+   "id": "C027",
+   "group": "s1"
+  },
+  {
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "beta": 0.1,
+   "temperature": 2.0,
+   "teacher": "tmonet_pooled_embedding_no_expMGMT",
+   "population": "idh_wildtype",
+   "primary": false,
+   "backbone": "resnet_ssl",
+   "arm": "S2",
+   "id": "C028",
+   "group": "s2"
+  },
+  {
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "beta": 0.0,
+   "temperature": 2.0,
+   "teacher": "tmonet_pooled_embedding_no_expMGMT",
+   "population": "idh_wildtype",
+   "primary": false,
+   "backbone": "resnet_ssl",
+   "arm": "S1_shuffled",
+   "id": "C029",
+   "group": "shuffled"
+  },
+  {
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "beta": 0.0,
+   "temperature": 2.0,
+   "teacher": "tmonet_pooled_embedding_markers",
+   "population": "idh_wildtype",
+   "primary": false,
+   "backbone": "resnet_ssl",
+   "arm": "S1",
+   "id": "C030",
+   "group": "s1_other"
+  },
+  {
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "beta": 0.0,
+   "temperature": 2.0,
+   "teacher": "markers_only_pooled",
+   "population": "idh_wildtype",
+   "primary": false,
+   "backbone": "resnet_ssl",
+   "arm": "S1",
+   "id": "C031",
+   "group": "s1_other"
+  },
+  {
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "beta": 0.0,
+   "temperature": 2.0,
+   "teacher": "tmonet_partial_pooled_alldata",
+   "population": "idh_wildtype",
+   "primary": false,
+   "backbone": "resnet_ssl",
+   "arm": "S1",
+   "id": "C032",
+   "group": "s1_other"
+  },
+  {
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "beta": 0.0,
+   "temperature": 2.0,
+   "teacher": "tmonet_pooled_embedding",
+   "population": "all",
+   "primary": false,
+   "backbone": "resnet_untrained",
+   "arm": "S1",
+   "id": "C033",
+   "group": "s1"
+  },
+  {
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "beta": 0.1,
+   "temperature": 2.0,
+   "teacher": "tmonet_pooled_embedding",
+   "population": "all",
+   "primary": false,
+   "backbone": "resnet_untrained",
+   "arm": "S2",
+   "id": "C034",
+   "group": "s2"
+  },
+  {
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "beta": 0.0,
+   "temperature": 2.0,
+   "teacher": "tmonet_pooled_embedding",
+   "population": "all",
+   "primary": false,
+   "backbone": "resnet_untrained",
+   "arm": "S1_shuffled",
+   "id": "C035",
+   "group": "shuffled"
+  },
+  {
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "beta": 0.0,
+   "temperature": 2.0,
+   "teacher": "tmonet_lgg_embedding",
+   "population": "all",
+   "primary": false,
+   "backbone": "resnet_untrained",
+   "arm": "S1",
+   "id": "C036",
+   "group": "s1"
+  },
+  {
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "beta": 0.1,
+   "temperature": 2.0,
+   "teacher": "tmonet_lgg_embedding",
+   "population": "all",
+   "primary": false,
+   "backbone": "resnet_untrained",
+   "arm": "S2",
+   "id": "C037",
+   "group": "s2"
+  },
+  {
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "beta": 0.0,
+   "temperature": 2.0,
+   "teacher": "tmonet_lgg_embedding",
+   "population": "all",
+   "primary": false,
+   "backbone": "resnet_untrained",
+   "arm": "S1_shuffled",
+   "id": "C038",
+   "group": "shuffled"
+  },
+  {
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "beta": 0.0,
+   "temperature": 2.0,
+   "teacher": "tmonet_pooled_embedding_no_expMGMT",
+   "population": "all",
+   "primary": false,
+   "backbone": "resnet_untrained",
+   "arm": "S1",
+   "id": "C039",
+   "group": "s1"
+  },
+  {
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "beta": 0.1,
+   "temperature": 2.0,
+   "teacher": "tmonet_pooled_embedding_no_expMGMT",
+   "population": "all",
+   "primary": false,
+   "backbone": "resnet_untrained",
+   "arm": "S2",
+   "id": "C040",
+   "group": "s2"
+  },
+  {
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "beta": 0.0,
+   "temperature": 2.0,
+   "teacher": "tmonet_pooled_embedding_no_expMGMT",
+   "population": "all",
+   "primary": false,
+   "backbone": "resnet_untrained",
+   "arm": "S1_shuffled",
+   "id": "C041",
+   "group": "shuffled"
+  },
+  {
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "beta": 0.0,
+   "temperature": 2.0,
+   "teacher": "tmonet_pooled_embedding_markers",
+   "population": "all",
+   "primary": false,
+   "backbone": "resnet_untrained",
+   "arm": "S1",
+   "id": "C042",
+   "group": "s1_other"
+  },
+  {
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "beta": 0.0,
+   "temperature": 2.0,
+   "teacher": "markers_only_pooled",
+   "population": "all",
+   "primary": false,
+   "backbone": "resnet_untrained",
+   "arm": "S1",
+   "id": "C043",
+   "group": "s1_other"
+  },
+  {
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "beta": 0.0,
+   "temperature": 2.0,
+   "teacher": "tmonet_partial_pooled_alldata",
+   "population": "all",
+   "primary": false,
+   "backbone": "resnet_untrained",
+   "arm": "S1",
+   "id": "C044",
+   "group": "s1_other"
+  },
+  {
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "beta": 0.0,
+   "temperature": 2.0,
+   "teacher": "tmonet_pooled_embedding",
+   "population": "idh_wildtype",
+   "primary": false,
+   "backbone": "resnet_untrained",
+   "arm": "S1",
+   "id": "C045",
+   "group": "s1"
+  },
+  {
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "beta": 0.1,
+   "temperature": 2.0,
+   "teacher": "tmonet_pooled_embedding",
+   "population": "idh_wildtype",
+   "primary": false,
+   "backbone": "resnet_untrained",
+   "arm": "S2",
+   "id": "C046",
+   "group": "s2"
+  },
+  {
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "beta": 0.0,
+   "temperature": 2.0,
+   "teacher": "tmonet_pooled_embedding",
+   "population": "idh_wildtype",
+   "primary": false,
+   "backbone": "resnet_untrained",
+   "arm": "S1_shuffled",
+   "id": "C047",
+   "group": "shuffled"
+  },
+  {
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "beta": 0.0,
+   "temperature": 2.0,
+   "teacher": "tmonet_lgg_embedding",
+   "population": "idh_wildtype",
+   "primary": false,
+   "backbone": "resnet_untrained",
+   "arm": "S1",
+   "id": "C048",
+   "group": "s1"
+  },
+  {
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "beta": 0.1,
+   "temperature": 2.0,
+   "teacher": "tmonet_lgg_embedding",
+   "population": "idh_wildtype",
+   "primary": false,
+   "backbone": "resnet_untrained",
+   "arm": "S2",
+   "id": "C049",
+   "group": "s2"
+  },
+  {
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "beta": 0.0,
+   "temperature": 2.0,
+   "teacher": "tmonet_lgg_embedding",
+   "population": "idh_wildtype",
+   "primary": false,
+   "backbone": "resnet_untrained",
+   "arm": "S1_shuffled",
+   "id": "C050",
+   "group": "shuffled"
+  },
+  {
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "beta": 0.0,
+   "temperature": 2.0,
+   "teacher": "tmonet_pooled_embedding_no_expMGMT",
+   "population": "idh_wildtype",
+   "primary": false,
+   "backbone": "resnet_untrained",
+   "arm": "S1",
+   "id": "C051",
+   "group": "s1"
+  },
+  {
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "beta": 0.1,
+   "temperature": 2.0,
+   "teacher": "tmonet_pooled_embedding_no_expMGMT",
+   "population": "idh_wildtype",
+   "primary": false,
+   "backbone": "resnet_untrained",
+   "arm": "S2",
+   "id": "C052",
+   "group": "s2"
+  },
+  {
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "beta": 0.0,
+   "temperature": 2.0,
+   "teacher": "tmonet_pooled_embedding_no_expMGMT",
+   "population": "idh_wildtype",
+   "primary": false,
+   "backbone": "resnet_untrained",
+   "arm": "S1_shuffled",
+   "id": "C053",
+   "group": "shuffled"
+  },
+  {
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "beta": 0.0,
+   "temperature": 2.0,
+   "teacher": "tmonet_pooled_embedding_markers",
+   "population": "idh_wildtype",
+   "primary": false,
+   "backbone": "resnet_untrained",
+   "arm": "S1",
+   "id": "C054",
+   "group": "s1_other"
+  },
+  {
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "beta": 0.0,
+   "temperature": 2.0,
+   "teacher": "markers_only_pooled",
+   "population": "idh_wildtype",
+   "primary": false,
+   "backbone": "resnet_untrained",
+   "arm": "S1",
+   "id": "C055",
+   "group": "s1_other"
+  },
+  {
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "beta": 0.0,
+   "temperature": 2.0,
+   "teacher": "tmonet_partial_pooled_alldata",
+   "population": "idh_wildtype",
+   "primary": false,
+   "backbone": "resnet_untrained",
+   "arm": "S1",
+   "id": "C056",
+   "group": "s1_other"
+  },
+  {
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "beta": 0.0,
+   "temperature": 2.0,
+   "teacher": "tmonet_pooled_embedding",
+   "population": "all",
+   "primary": false,
+   "backbone": "neurovfm_pretrained",
+   "arm": "S1",
+   "id": "C057",
+   "group": "s1"
+  },
+  {
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "beta": 0.1,
+   "temperature": 2.0,
+   "teacher": "tmonet_pooled_embedding",
+   "population": "all",
+   "primary": false,
+   "backbone": "neurovfm_pretrained",
+   "arm": "S2",
+   "id": "C058",
+   "group": "s2"
+  },
+  {
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "beta": 0.0,
+   "temperature": 2.0,
+   "teacher": "tmonet_pooled_embedding",
+   "population": "all",
+   "primary": false,
+   "backbone": "neurovfm_pretrained",
+   "arm": "S1_shuffled",
+   "id": "C059",
+   "group": "shuffled"
+  },
+  {
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "beta": 0.0,
+   "temperature": 2.0,
+   "teacher": "tmonet_lgg_embedding",
+   "population": "all",
+   "primary": false,
+   "backbone": "neurovfm_pretrained",
+   "arm": "S1",
+   "id": "C060",
+   "group": "s1"
+  },
+  {
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "beta": 0.1,
+   "temperature": 2.0,
+   "teacher": "tmonet_lgg_embedding",
+   "population": "all",
+   "primary": false,
+   "backbone": "neurovfm_pretrained",
+   "arm": "S2",
+   "id": "C061",
+   "group": "s2"
+  },
+  {
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "beta": 0.0,
+   "temperature": 2.0,
+   "teacher": "tmonet_lgg_embedding",
+   "population": "all",
+   "primary": false,
+   "backbone": "neurovfm_pretrained",
+   "arm": "S1_shuffled",
+   "id": "C062",
+   "group": "shuffled"
+  },
+  {
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "beta": 0.0,
+   "temperature": 2.0,
+   "teacher": "tmonet_pooled_embedding_no_expMGMT",
+   "population": "all",
+   "primary": false,
+   "backbone": "neurovfm_pretrained",
+   "arm": "S1",
+   "id": "C063",
+   "group": "s1"
+  },
+  {
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "beta": 0.1,
+   "temperature": 2.0,
+   "teacher": "tmonet_pooled_embedding_no_expMGMT",
+   "population": "all",
+   "primary": false,
+   "backbone": "neurovfm_pretrained",
+   "arm": "S2",
+   "id": "C064",
+   "group": "s2"
+  },
+  {
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "beta": 0.0,
+   "temperature": 2.0,
+   "teacher": "tmonet_pooled_embedding_no_expMGMT",
+   "population": "all",
+   "primary": false,
+   "backbone": "neurovfm_pretrained",
+   "arm": "S1_shuffled",
+   "id": "C065",
+   "group": "shuffled"
+  },
+  {
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "beta": 0.0,
+   "temperature": 2.0,
+   "teacher": "tmonet_pooled_embedding_markers",
+   "population": "all",
+   "primary": false,
+   "backbone": "neurovfm_pretrained",
+   "arm": "S1",
+   "id": "C066",
+   "group": "s1_other"
+  },
+  {
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "beta": 0.0,
+   "temperature": 2.0,
+   "teacher": "markers_only_pooled",
+   "population": "all",
+   "primary": false,
+   "backbone": "neurovfm_pretrained",
+   "arm": "S1",
+   "id": "C067",
+   "group": "s1_other"
+  },
+  {
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "beta": 0.0,
+   "temperature": 2.0,
+   "teacher": "tmonet_partial_pooled_alldata",
+   "population": "all",
+   "primary": false,
+   "backbone": "neurovfm_pretrained",
+   "arm": "S1",
+   "id": "C068",
+   "group": "s1_other"
+  },
+  {
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "beta": 0.0,
+   "temperature": 2.0,
+   "teacher": "tmonet_pooled_embedding",
+   "population": "idh_wildtype",
+   "primary": false,
+   "backbone": "neurovfm_pretrained",
+   "arm": "S1",
+   "id": "C069",
+   "group": "s1"
+  },
+  {
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "beta": 0.1,
+   "temperature": 2.0,
+   "teacher": "tmonet_pooled_embedding",
+   "population": "idh_wildtype",
+   "primary": false,
+   "backbone": "neurovfm_pretrained",
+   "arm": "S2",
+   "id": "C070",
+   "group": "s2"
+  },
+  {
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "beta": 0.0,
+   "temperature": 2.0,
+   "teacher": "tmonet_pooled_embedding",
+   "population": "idh_wildtype",
+   "primary": false,
+   "backbone": "neurovfm_pretrained",
+   "arm": "S1_shuffled",
+   "id": "C071",
+   "group": "shuffled"
+  },
+  {
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "beta": 0.0,
+   "temperature": 2.0,
+   "teacher": "tmonet_lgg_embedding",
+   "population": "idh_wildtype",
+   "primary": false,
+   "backbone": "neurovfm_pretrained",
+   "arm": "S1",
+   "id": "C072",
+   "group": "s1"
+  },
+  {
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "beta": 0.1,
+   "temperature": 2.0,
+   "teacher": "tmonet_lgg_embedding",
+   "population": "idh_wildtype",
+   "primary": false,
+   "backbone": "neurovfm_pretrained",
+   "arm": "S2",
+   "id": "C073",
+   "group": "s2"
+  },
+  {
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "beta": 0.0,
+   "temperature": 2.0,
+   "teacher": "tmonet_lgg_embedding",
+   "population": "idh_wildtype",
+   "primary": false,
+   "backbone": "neurovfm_pretrained",
+   "arm": "S1_shuffled",
+   "id": "C074",
+   "group": "shuffled"
+  },
+  {
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "beta": 0.0,
+   "temperature": 2.0,
+   "teacher": "tmonet_pooled_embedding_no_expMGMT",
+   "population": "idh_wildtype",
+   "primary": false,
+   "backbone": "neurovfm_pretrained",
+   "arm": "S1",
+   "id": "C075",
+   "group": "s1"
+  },
+  {
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "beta": 0.1,
+   "temperature": 2.0,
+   "teacher": "tmonet_pooled_embedding_no_expMGMT",
+   "population": "idh_wildtype",
+   "primary": false,
+   "backbone": "neurovfm_pretrained",
+   "arm": "S2",
+   "id": "C076",
+   "group": "s2"
+  },
+  {
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "beta": 0.0,
+   "temperature": 2.0,
+   "teacher": "tmonet_pooled_embedding_no_expMGMT",
+   "population": "idh_wildtype",
+   "primary": false,
+   "backbone": "neurovfm_pretrained",
+   "arm": "S1_shuffled",
+   "id": "C077",
+   "group": "shuffled"
+  },
+  {
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "beta": 0.0,
+   "temperature": 2.0,
+   "teacher": "tmonet_pooled_embedding_markers",
+   "population": "idh_wildtype",
+   "primary": false,
+   "backbone": "neurovfm_pretrained",
+   "arm": "S1",
+   "id": "C078",
+   "group": "s1_other"
+  },
+  {
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "beta": 0.0,
+   "temperature": 2.0,
+   "teacher": "markers_only_pooled",
+   "population": "idh_wildtype",
+   "primary": false,
+   "backbone": "neurovfm_pretrained",
+   "arm": "S1",
+   "id": "C079",
+   "group": "s1_other"
+  },
+  {
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "beta": 0.0,
+   "temperature": 2.0,
+   "teacher": "tmonet_partial_pooled_alldata",
+   "population": "idh_wildtype",
+   "primary": false,
+   "backbone": "neurovfm_pretrained",
+   "arm": "S1",
+   "id": "C080",
+   "group": "s1_other"
+  },
+  {
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "beta": 0.0,
+   "temperature": 2.0,
+   "teacher": "tmonet_pooled_embedding",
+   "population": "all",
+   "primary": false,
+   "backbone": "neurovfm_adapted",
+   "arm": "S1",
+   "id": "C081",
+   "group": "s1"
+  },
+  {
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "beta": 0.1,
+   "temperature": 2.0,
+   "teacher": "tmonet_pooled_embedding",
+   "population": "all",
+   "primary": false,
+   "backbone": "neurovfm_adapted",
+   "arm": "S2",
+   "id": "C082",
+   "group": "s2"
+  },
+  {
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "beta": 0.0,
+   "temperature": 2.0,
+   "teacher": "tmonet_pooled_embedding",
+   "population": "all",
+   "primary": false,
+   "backbone": "neurovfm_adapted",
+   "arm": "S1_shuffled",
+   "id": "C083",
+   "group": "shuffled"
+  },
+  {
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "beta": 0.0,
+   "temperature": 2.0,
+   "teacher": "tmonet_lgg_embedding",
+   "population": "all",
+   "primary": false,
+   "backbone": "neurovfm_adapted",
+   "arm": "S1",
+   "id": "C084",
+   "group": "s1"
+  },
+  {
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "beta": 0.1,
+   "temperature": 2.0,
+   "teacher": "tmonet_lgg_embedding",
+   "population": "all",
+   "primary": false,
+   "backbone": "neurovfm_adapted",
+   "arm": "S2",
+   "id": "C085",
+   "group": "s2"
+  },
+  {
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "beta": 0.0,
+   "temperature": 2.0,
+   "teacher": "tmonet_lgg_embedding",
+   "population": "all",
+   "primary": false,
+   "backbone": "neurovfm_adapted",
+   "arm": "S1_shuffled",
+   "id": "C086",
+   "group": "shuffled"
+  },
+  {
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "beta": 0.0,
+   "temperature": 2.0,
+   "teacher": "tmonet_pooled_embedding_no_expMGMT",
+   "population": "all",
+   "primary": false,
+   "backbone": "neurovfm_adapted",
+   "arm": "S1",
+   "id": "C087",
+   "group": "s1"
+  },
+  {
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "beta": 0.1,
+   "temperature": 2.0,
+   "teacher": "tmonet_pooled_embedding_no_expMGMT",
+   "population": "all",
+   "primary": false,
+   "backbone": "neurovfm_adapted",
+   "arm": "S2",
+   "id": "C088",
+   "group": "s2"
+  },
+  {
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "beta": 0.0,
+   "temperature": 2.0,
+   "teacher": "tmonet_pooled_embedding_no_expMGMT",
+   "population": "all",
+   "primary": false,
+   "backbone": "neurovfm_adapted",
+   "arm": "S1_shuffled",
+   "id": "C089",
+   "group": "shuffled"
+  },
+  {
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "beta": 0.0,
+   "temperature": 2.0,
+   "teacher": "tmonet_pooled_embedding_markers",
+   "population": "all",
+   "primary": false,
+   "backbone": "neurovfm_adapted",
+   "arm": "S1",
+   "id": "C090",
+   "group": "s1_other"
+  },
+  {
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "beta": 0.0,
+   "temperature": 2.0,
+   "teacher": "markers_only_pooled",
+   "population": "all",
+   "primary": false,
+   "backbone": "neurovfm_adapted",
+   "arm": "S1",
+   "id": "C091",
+   "group": "s1_other"
+  },
+  {
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "beta": 0.0,
+   "temperature": 2.0,
+   "teacher": "tmonet_partial_pooled_alldata",
+   "population": "all",
+   "primary": false,
+   "backbone": "neurovfm_adapted",
+   "arm": "S1",
+   "id": "C092",
+   "group": "s1_other"
+  },
+  {
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "beta": 0.0,
+   "temperature": 2.0,
+   "teacher": "tmonet_pooled_embedding",
+   "population": "idh_wildtype",
+   "primary": false,
+   "backbone": "neurovfm_adapted",
+   "arm": "S1",
+   "id": "C093",
+   "group": "s1"
+  },
+  {
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "beta": 0.1,
+   "temperature": 2.0,
+   "teacher": "tmonet_pooled_embedding",
+   "population": "idh_wildtype",
+   "primary": false,
+   "backbone": "neurovfm_adapted",
+   "arm": "S2",
+   "id": "C094",
+   "group": "s2"
+  },
+  {
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "beta": 0.0,
+   "temperature": 2.0,
+   "teacher": "tmonet_pooled_embedding",
+   "population": "idh_wildtype",
+   "primary": false,
+   "backbone": "neurovfm_adapted",
+   "arm": "S1_shuffled",
+   "id": "C095",
+   "group": "shuffled"
+  },
+  {
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "beta": 0.0,
+   "temperature": 2.0,
+   "teacher": "tmonet_lgg_embedding",
+   "population": "idh_wildtype",
+   "primary": false,
+   "backbone": "neurovfm_adapted",
+   "arm": "S1",
+   "id": "C096",
+   "group": "s1"
+  },
+  {
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "beta": 0.1,
+   "temperature": 2.0,
+   "teacher": "tmonet_lgg_embedding",
+   "population": "idh_wildtype",
+   "primary": false,
+   "backbone": "neurovfm_adapted",
+   "arm": "S2",
+   "id": "C097",
+   "group": "s2"
+  },
+  {
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "beta": 0.0,
+   "temperature": 2.0,
+   "teacher": "tmonet_lgg_embedding",
+   "population": "idh_wildtype",
+   "primary": false,
+   "backbone": "neurovfm_adapted",
+   "arm": "S1_shuffled",
+   "id": "C098",
+   "group": "shuffled"
+  },
+  {
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "beta": 0.0,
+   "temperature": 2.0,
+   "teacher": "tmonet_pooled_embedding_no_expMGMT",
+   "population": "idh_wildtype",
+   "primary": false,
+   "backbone": "neurovfm_adapted",
+   "arm": "S1",
+   "id": "C099",
+   "group": "s1"
+  },
+  {
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "beta": 0.1,
+   "temperature": 2.0,
+   "teacher": "tmonet_pooled_embedding_no_expMGMT",
+   "population": "idh_wildtype",
+   "primary": false,
+   "backbone": "neurovfm_adapted",
+   "arm": "S2",
+   "id": "C100",
+   "group": "s2"
+  },
+  {
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "beta": 0.0,
+   "temperature": 2.0,
+   "teacher": "tmonet_pooled_embedding_no_expMGMT",
+   "population": "idh_wildtype",
+   "primary": false,
+   "backbone": "neurovfm_adapted",
+   "arm": "S1_shuffled",
+   "id": "C101",
+   "group": "shuffled"
+  },
+  {
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "beta": 0.0,
+   "temperature": 2.0,
+   "teacher": "tmonet_pooled_embedding_markers",
+   "population": "idh_wildtype",
+   "primary": false,
+   "backbone": "neurovfm_adapted",
+   "arm": "S1",
+   "id": "C102",
+   "group": "s1_other"
+  },
+  {
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "beta": 0.0,
+   "temperature": 2.0,
+   "teacher": "markers_only_pooled",
+   "population": "idh_wildtype",
+   "primary": false,
+   "backbone": "neurovfm_adapted",
+   "arm": "S1",
+   "id": "C103",
+   "group": "s1_other"
+  },
+  {
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "beta": 0.0,
+   "temperature": 2.0,
+   "teacher": "tmonet_partial_pooled_alldata",
+   "population": "idh_wildtype",
+   "primary": false,
+   "backbone": "neurovfm_adapted",
+   "arm": "S1",
+   "id": "C104",
+   "group": "s1_other"
+  },
+  {
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "beta": 0.0,
+   "temperature": 1.0,
+   "teacher": "tmonet_pooled_embedding",
+   "population": "all",
+   "primary": false,
+   "backbone": "resnet_ssl",
+   "arm": "S1",
+   "id": "C105",
+   "group": "temperature"
+  },
+  {
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "beta": 0.0,
+   "temperature": 1.0,
+   "teacher": "tmonet_pooled_embedding",
+   "population": "all",
+   "primary": false,
+   "backbone": "resnet_untrained",
+   "arm": "S1",
+   "id": "C106",
+   "group": "temperature"
+  },
+  {
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "beta": 0.0,
+   "temperature": 1.0,
+   "teacher": "tmonet_pooled_embedding",
+   "population": "all",
+   "primary": false,
+   "backbone": "neurovfm_pretrained",
+   "arm": "S1",
+   "id": "C107",
+   "group": "temperature"
+  },
+  {
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "beta": 0.0,
+   "temperature": 1.0,
+   "teacher": "tmonet_pooled_embedding",
+   "population": "all",
+   "primary": false,
+   "backbone": "neurovfm_adapted",
+   "arm": "S1",
+   "id": "C108",
+   "group": "temperature"
+  },
+  {
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "beta": 0.0,
+   "temperature": 4.0,
+   "teacher": "tmonet_pooled_embedding",
+   "population": "all",
+   "primary": false,
+   "backbone": "resnet_ssl",
+   "arm": "S1",
+   "id": "C109",
+   "group": "temperature"
+  },
+  {
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "beta": 0.0,
+   "temperature": 4.0,
+   "teacher": "tmonet_pooled_embedding",
+   "population": "all",
+   "primary": false,
+   "backbone": "resnet_untrained",
+   "arm": "S1",
+   "id": "C110",
+   "group": "temperature"
+  },
+  {
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "beta": 0.0,
+   "temperature": 4.0,
+   "teacher": "tmonet_pooled_embedding",
+   "population": "all",
+   "primary": false,
+   "backbone": "neurovfm_pretrained",
+   "arm": "S1",
+   "id": "C111",
+   "group": "temperature"
+  },
+  {
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "beta": 0.0,
+   "temperature": 4.0,
+   "teacher": "tmonet_pooled_embedding",
+   "population": "all",
+   "primary": false,
+   "backbone": "neurovfm_adapted",
+   "arm": "S1",
+   "id": "C112",
+   "group": "temperature"
+  },
+  {
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "beta": 0.03,
+   "temperature": 2.0,
+   "teacher": "tmonet_pooled_embedding",
+   "population": "all",
+   "primary": false,
+   "backbone": "resnet_ssl",
+   "arm": "S2",
+   "id": "C113",
+   "group": "beta"
+  },
+  {
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "beta": 0.03,
+   "temperature": 2.0,
+   "teacher": "tmonet_pooled_embedding",
+   "population": "all",
+   "primary": false,
+   "backbone": "resnet_untrained",
+   "arm": "S2",
+   "id": "C114",
+   "group": "beta"
+  },
+  {
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "beta": 0.03,
+   "temperature": 2.0,
+   "teacher": "tmonet_pooled_embedding",
+   "population": "all",
+   "primary": false,
+   "backbone": "neurovfm_pretrained",
+   "arm": "S2",
+   "id": "C115",
+   "group": "beta"
+  },
+  {
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "beta": 0.03,
+   "temperature": 2.0,
+   "teacher": "tmonet_pooled_embedding",
+   "population": "all",
+   "primary": false,
+   "backbone": "neurovfm_adapted",
+   "arm": "S2",
+   "id": "C116",
+   "group": "beta"
+  },
+  {
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "beta": 0.3,
+   "temperature": 2.0,
+   "teacher": "tmonet_pooled_embedding",
+   "population": "all",
+   "primary": false,
+   "backbone": "resnet_ssl",
+   "arm": "S2",
+   "id": "C117",
+   "group": "beta"
+  },
+  {
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "beta": 0.3,
+   "temperature": 2.0,
+   "teacher": "tmonet_pooled_embedding",
+   "population": "all",
+   "primary": false,
+   "backbone": "resnet_untrained",
+   "arm": "S2",
+   "id": "C118",
+   "group": "beta"
+  },
+  {
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "beta": 0.3,
+   "temperature": 2.0,
+   "teacher": "tmonet_pooled_embedding",
+   "population": "all",
+   "primary": false,
+   "backbone": "neurovfm_pretrained",
+   "arm": "S2",
+   "id": "C119",
+   "group": "beta"
+  },
+  {
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "beta": 0.3,
+   "temperature": 2.0,
+   "teacher": "tmonet_pooled_embedding",
+   "population": "all",
+   "primary": false,
+   "backbone": "neurovfm_adapted",
+   "arm": "S2",
+   "id": "C120",
+   "group": "beta"
+  }
+ ],
+ "image_configs": [
+  {
+   "id": "I01",
+   "protocol": "ssl:head:idh_wildtype",
+   "arm": "S0",
+   "teacher": null,
+   "alpha": 0.0,
+   "temperature": 2.0,
+   "existing_s0_run": "outputs/mgmt_cv/cv_shortlist_b",
+   "checkpoints": [
+    3,
+    5,
+    10,
+    15,
+    20,
+    25,
+    30
+   ],
+   "note": "frozen candidate's protocol"
+  },
+  {
+   "id": "I02",
+   "protocol": "ssl:full:idh_wildtype",
+   "arm": "S0",
+   "teacher": null,
+   "alpha": 0.0,
+   "temperature": 2.0,
+   "existing_s0_run": "outputs/mgmt_cv/cv_shortlist_b",
+   "checkpoints": [
+    3,
+    5,
+    10,
+    15,
+    20,
+    25,
+    30
+   ],
+   "note": ""
+  },
+  {
+   "id": "I03",
+   "protocol": "ssl:last:all",
+   "arm": "S0",
+   "teacher": null,
+   "alpha": 0.0,
+   "temperature": 2.0,
+   "existing_s0_run": "outputs/mgmt_cv/cv_shortlist_a",
+   "checkpoints": [
+    3,
+    5,
+    10,
+    15,
+    20,
+    25,
+    30
+   ],
+   "note": ""
+  },
+  {
+   "id": "I04",
+   "protocol": "ssl:full:all",
+   "arm": "S0",
+   "teacher": null,
+   "alpha": 0.0,
+   "temperature": 2.0,
+   "existing_s0_run": "outputs/mgmt_cv/cv_full60_ssl_all",
+   "checkpoints": [
+    3,
+    5,
+    10,
+    15,
+    20,
+    25,
+    30,
+    40,
+    50,
+    60
+   ],
+   "note": "currently training (60 epochs)"
+  },
+  {
+   "id": "I05",
+   "protocol": "untrained:full:idh_wildtype",
+   "arm": "S0",
+   "teacher": null,
+   "alpha": 0.0,
+   "temperature": 2.0,
+   "existing_s0_run": "outputs/mgmt_cv/cv_full60_untrained_idhwt",
+   "checkpoints": [
+    3,
+    5,
+    10,
+    15,
+    20,
+    25,
+    30,
+    40,
+    50,
+    60
+   ],
+   "note": "currently training (60 epochs)"
+  },
+  {
+   "id": "I06",
+   "protocol": "ssl:head:all",
+   "arm": "S0",
+   "teacher": null,
+   "alpha": 0.0,
+   "temperature": 2.0,
+   "existing_s0_run": null,
+   "checkpoints": [
+    3,
+    5,
+    10,
+    15,
+    20,
+    25,
+    30
+   ],
+   "note": "new S0 needed: head-only on all patients was never run in CV"
+  },
+  {
+   "id": "I07",
+   "protocol": "ssl:head:all",
+   "arm": "S1",
+   "teacher": "tmonet_pooled_embedding",
+   "alpha": 0.5,
+   "temperature": 2.0,
+   "existing_s0_run": null,
+   "checkpoints": [
+    3,
+    5,
+    10,
+    15,
+    20,
+    25,
+    30
+   ],
+   "note": ""
+  },
+  {
+   "id": "I08",
+   "protocol": "ssl:last:all",
+   "arm": "S1",
+   "teacher": "tmonet_pooled_embedding",
+   "alpha": 0.5,
+   "temperature": 2.0,
+   "existing_s0_run": null,
+   "checkpoints": [
+    3,
+    5,
+    10,
+    15,
+    20,
+    25,
+    30
+   ],
+   "note": ""
+  },
+  {
+   "id": "I09",
+   "protocol": "ssl:full:all",
+   "arm": "S1",
+   "teacher": "tmonet_pooled_embedding",
+   "alpha": 0.5,
+   "temperature": 2.0,
+   "existing_s0_run": null,
+   "checkpoints": [
+    3,
+    5,
+    10,
+    15,
+    20,
+    25,
+    30,
+    40,
+    50,
+    60
+   ],
+   "note": "S1 partner of the run in training"
+  },
+  {
+   "id": "I10",
+   "protocol": "ssl:head:idh_wildtype",
+   "arm": "S1",
+   "teacher": "tmonet_pooled_embedding",
+   "alpha": 0.5,
+   "temperature": 2.0,
+   "existing_s0_run": null,
+   "checkpoints": [
+    3,
+    5,
+    10,
+    15,
+    20,
+    25,
+    30
+   ],
+   "note": "about 6 paired patients in training; low power"
+  },
+  {
+   "id": "I11",
+   "protocol": "untrained:full:idh_wildtype",
+   "arm": "S1",
+   "teacher": "tmonet_pooled_embedding",
+   "alpha": 0.5,
+   "temperature": 2.0,
+   "existing_s0_run": null,
+   "checkpoints": [
+    3,
+    5,
+    10,
+    15,
+    20,
+    25,
+    30,
+    40,
+    50,
+    60
+   ],
+   "note": "S1 partner of the run in training; about 6 paired patients"
+  }
+ ],
+ "counts": {
+  "embedding_configs": 120,
+  "image_configs": 11,
+  "by_group": {
+   "s0": 8,
+   "s1": 24,
+   "s2": 24,
+   "shuffled": 24,
+   "s1_other": 24,
+   "temperature": 8,
+   "beta": 8
+  }
+ }
+}

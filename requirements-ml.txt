@@ -1,0 +1,12 @@
+# Optional training and statistical analysis dependencies.
+# Install PyTorch/torchvision builds appropriate for your CPU or CUDA setup first.
+-r requirements.txt
+torch
+torchvision
+monai
+scipy
+scikit-learn
+joblib
+requests
+lifelines
+opencv-python-headless

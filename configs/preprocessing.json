@@ -1,0 +1,16 @@
+{
+  "version": "inspection-v0.1",
+  "status": "technical inspection only; training configuration not frozen",
+  "orientation": "RAS",
+  "modality_order": ["t1", "t1ce", "t2", "flair"],
+  "registration": "none; reject geometry mismatch and require visual alignment review",
+  "geometry_reference": "t1",
+  "voxel_spacing": "preserve official processed spacing",
+  "crop_pad_shape": null,
+  "normalization": "none during technical inspection",
+  "skull_stripping": "none; inspect official preprocessing first",
+  "mask_policy": "optional; reject unknown semantics or noninteger values; never interpolate labels linearly",
+  "population_fitting": "none",
+  "augmentation": "none",
+  "tensor_shape": "[4,X,Y,Z]; variable native dimensions; not yet batched for training"
+}

@@ -1,0 +1,220 @@
+{
+ "written_utc": "2026-11-02T17:08:06.096615+00:00",
+ "plan": "/home/badboy-005/.claude/plans/compare-the-models-in-kind-liskov.md; reports/tmonet_export_comparison.md",
+ "status": "pre-specified before any v2 teacher target or v2 student result exists (only v1 results and a plumbing-random smoke test in scratch have been seen)",
+ "primary_comparison": "V003 - V001: S1 - S0, backbone resnet_ssl, population all, TCGA-GBM train_extra patients in every training fold, teacher tmonet_partial_pooled_crossfit, T = 2; metric: mean within-cohort AUROC (UTSW, UPenn) on the 5x5 development CV of scripts/train_mri_distillation.py, paired patient bootstrap (2000 draws, seed 20261101) on repeat-averaged logits; reported unadjusted",
+ "comparisons": [
+  [
+   "V003",
+   "V001",
+   "primary"
+  ],
+  [
+   "V003",
+   "V004",
+   "secondary"
+  ],
+  [
+   "V005",
+   "V001",
+   "secondary"
+  ],
+  [
+   "V006",
+   "V001",
+   "secondary"
+  ],
+  [
+   "V007",
+   "V002",
+   "secondary"
+  ],
+  [
+   "V004",
+   "V001",
+   "exploratory"
+  ],
+  [
+   "V008",
+   "V001",
+   "exploratory"
+  ]
+ ],
+ "primary_pair": [
+  "V003",
+  "V001"
+ ],
+ "multiplicity": "Holm over the 4 secondary comparisons only; exploratory rows unadjusted and not claims; the total of 8 configurations is reported",
+ "expected_effect": "about 0: v1 (120 configs) was null (primary -0.005 [-0.023, 0.014]; shuffled = S0). Paired patients are 56 of 546 training-universe patients (46 TCGA-LGG, 39/46 methylated; 10 TCGA-GBM, 9/10 unmethylated); none is in UTSW or UPenn and no TCGA patient is scored, so any primary gain must transfer to the GBM cohorts",
+ "guards": [
+  "a gain counts only if S1 also beats S1_shuffled (V003 - V004): transfer must be patient-specific",
+  "a gain counts only if the IDH-wildtype delta has the same sign (V007 - V002, and delta_idh_wildtype of V003 - V001)",
+  "if inner CV picks alpha = 0 in most folds, S1 is effectively S0; the chosen alphas are reported",
+  "TCGA-LGG AUROC is descriptive only"
+ ],
+ "teachers": {
+  "tmonet_partial_pooled_crossfit": "PRIMARY. TMO-Net partial arm, pooled GBM+LGG, embedding only, retrained per split key with the 2026-11-02 export code (finetune.train, seeds 0/1000/2000, 7 epochs, LR 5.5e-5, 5 warm-up epochs; reproduces the shipped dev-only weights to 3.9e-5). Pool: labelled TCGA GBM/LGG with omics, minus the key's held-out MRI patients, minus the TCGA-LGG MRI test split, minus the two patients the export left out. Training-patient targets cross-fitted in 5 class-stratified groups (no target fitted on its own label); held-out predictions average the 5 teachers. Feature-matching target: frozen pretrained 256-d embedding (label-free)",
+  "tmonet_pooled_embedding": "v1's primary teacher (frozen-encoder embedding + package probe template, refitted per key, in-sample training targets), rebuilt on the extended pair set; v1 code path unchanged",
+  "tmonet_partial_pooled_refit": "EXPLORATORY. As the primary teacher but one teacher per key, training-patient targets in-sample (v1 design)"
+ },
+ "tuning": "alpha in {0, 0.25, 0.5} and epochs in {50, 100, 200, 400} chosen by inner 3-fold CV in each outer training fold (development patients only; extras appended to every inner training set); beta and T fixed per config",
+ "population": "all = 483 development patients (UTSW 224, UPenn 210, TCGA-LGG 49) + 63 TCGA-GBM train_extra (training only); idh_wildtype drops IDH-mutant patients from training (development and extras); evaluation patients are the same in both",
+ "not_in_this_grid": "OmiEmbed (pooled + M13) and TMO-Net full-regime teachers: weights not downloaded; adding them needs a dated amendment to this grid, with an M13 marker-only control for OmiEmbed",
+ "ucsf_upenn": "no student is scored on UCSF or on the UPenn / UTSW development-test split. UCSF has been opened twice (2026-10-31 M1, 2026-11-01 M4 via amendment 2); a further look needs a new dated amendment and the user's approval",
+ "embedding_configs": [
+  {
+   "temperature": 2.0,
+   "beta": 0.0,
+   "backbone": "resnet_ssl",
+   "extra_cohorts": [
+    "tcga_gbm"
+   ],
+   "primary": false,
+   "id": "V001",
+   "arm": "S0",
+   "group": "s0",
+   "population": "all",
+   "alphas": [
+    0.0
+   ],
+   "teacher": null
+  },
+  {
+   "temperature": 2.0,
+   "beta": 0.0,
+   "backbone": "resnet_ssl",
+   "extra_cohorts": [
+    "tcga_gbm"
+   ],
+   "primary": false,
+   "id": "V002",
+   "arm": "S0",
+   "group": "s0",
+   "population": "idh_wildtype",
+   "alphas": [
+    0.0
+   ],
+   "teacher": null
+  },
+  {
+   "temperature": 2.0,
+   "beta": 0.0,
+   "backbone": "resnet_ssl",
+   "extra_cohorts": [
+    "tcga_gbm"
+   ],
+   "primary": true,
+   "id": "V003",
+   "arm": "S1",
+   "group": "s1",
+   "population": "all",
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "teacher": "tmonet_partial_pooled_crossfit"
+  },
+  {
+   "temperature": 2.0,
+   "beta": 0.0,
+   "backbone": "resnet_ssl",
+   "extra_cohorts": [
+    "tcga_gbm"
+   ],
+   "primary": false,
+   "id": "V004",
+   "arm": "S1_shuffled",
+   "group": "shuffled",
+   "population": "all",
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "teacher": "tmonet_partial_pooled_crossfit"
+  },
+  {
+   "temperature": 2.0,
+   "beta": 0.1,
+   "backbone": "resnet_ssl",
+   "extra_cohorts": [
+    "tcga_gbm"
+   ],
+   "primary": false,
+   "id": "V005",
+   "arm": "S2",
+   "group": "s2",
+   "population": "all",
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "teacher": "tmonet_partial_pooled_crossfit"
+  },
+  {
+   "temperature": 2.0,
+   "beta": 0.0,
+   "backbone": "resnet_ssl",
+   "extra_cohorts": [
+    "tcga_gbm"
+   ],
+   "primary": false,
+   "id": "V006",
+   "arm": "S1",
+   "group": "s1_other",
+   "population": "all",
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "teacher": "tmonet_pooled_embedding"
+  },
+  {
+   "temperature": 2.0,
+   "beta": 0.0,
+   "backbone": "resnet_ssl",
+   "extra_cohorts": [
+    "tcga_gbm"
+   ],
+   "primary": false,
+   "id": "V007",
+   "arm": "S1",
+   "group": "s1",
+   "population": "idh_wildtype",
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "teacher": "tmonet_partial_pooled_crossfit"
+  },
+  {
+   "temperature": 2.0,
+   "beta": 0.0,
+   "backbone": "resnet_ssl",
+   "extra_cohorts": [
+    "tcga_gbm"
+   ],
+   "primary": false,
+   "id": "V008",
+   "arm": "S1",
+   "group": "exploratory",
+   "population": "all",
+   "alphas": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "teacher": "tmonet_partial_pooled_refit"
+  }
+ ],
+ "counts": {
+  "embedding_configs": 8,
+  "primary": 1,
+  "secondary": 4,
+  "exploratory": 2
+ }
+}

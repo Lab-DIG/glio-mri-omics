@@ -1,0 +1,16 @@
+{
+  "device": "auto",
+  "seed": 42,
+  "epochs": 2,
+  "learning_rate": 0.00001,
+  "weight_decay": 0.05,
+  "gradient_clip_norm": 1.0,
+  "trainable_blocks": 2,
+  "mask_ratio": 0.25,
+  "ema_start": 0.994,
+  "ema_end": 1.0,
+  "spacing": [2.0, 2.0, 4.0],
+  "max_shape": [48, 128, 128],
+  "validation_patients": 16,
+  "checkpoint_every_steps": 50
+}

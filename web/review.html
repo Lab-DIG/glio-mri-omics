@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CALM Glioma · Expert MRI Review</title>
+  <style>
+    :root { color-scheme: dark; --bg:#0b1220; --panel:#111c2e; --panel2:#17243a; --line:#2d3b51; --text:#eef4ff; --muted:#a9b7cb; --accent:#73d8ce; --warn:#ffd27d; --red:#ff7185; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--bg); color:var(--text); font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif; }
+    button, input, select, textarea { font:inherit; }
+    button, select, input[type=range], input[type=checkbox] { cursor:pointer; }
+    button { border:1px solid var(--line); border-radius:9px; background:var(--panel2); color:var(--text); padding:8px 11px; }
+    button:hover, button:focus-visible { border-color:var(--accent); }
+    button.active { background:#174948; border-color:var(--accent); }
+    button.primary { background:#19786f; border-color:#4dd4c8; font-weight:700; }
+    button:disabled { opacity:.5; cursor:wait; }
+    input:not([type=range]):not([type=checkbox]), select, textarea { background:#0a1424; color:var(--text); border:1px solid var(--line); border-radius:8px; padding:9px; width:100%; }
+    textarea { min-height:100px; resize:vertical; }
+    input[type=range] { width:100%; accent-color:var(--accent); }
+    input[type=checkbox] { width:18px; height:18px; accent-color:var(--accent); flex:none; }
+    .topbar { display:flex; gap:18px; align-items:center; justify-content:space-between; padding:15px 20px; border-bottom:1px solid var(--line); background:#101a2b; position:sticky; top:0; z-index:5; }
+    .brand { font-weight:800; font-size:19px; letter-spacing:.02em; }
+    .brand small { display:block; color:var(--muted); font-size:12px; font-weight:500; letter-spacing:0; }
+    .summary { color:var(--muted); text-align:right; font-variant-numeric:tabular-nums; }
+    .layout { display:grid; grid-template-columns:260px minmax(0,1fr); min-height:calc(100vh - 76px); }
+    aside { background:#0e1929; border-right:1px solid var(--line); padding:16px 12px; }
+    .aside-title { color:var(--muted); text-transform:uppercase; font-size:11px; letter-spacing:.12em; margin:8px 9px 15px; }
+    .cohort-title { color:#9db8d3; font-size:12px; font-weight:700; margin:18px 10px 7px; }
+    .case-btn { display:flex; justify-content:space-between; align-items:center; gap:8px; width:100%; text-align:left; margin:3px 0; background:transparent; border:1px solid transparent; padding:9px 10px; }
+    .case-btn:hover { background:var(--panel2); }
+    .case-btn.active { background:#153f45; border-color:#478f8b; }
+    .case-name { font-weight:650; overflow-wrap:anywhere; }
+    .case-sub { display:block; color:var(--muted); font-size:11px; font-weight:450; }
+    .dot { width:10px; height:10px; border-radius:100%; flex:none; background:#65758c; }
+    .dot.pass { background:#40d0a8; }.dot.needs_review { background:#ffd27d; }.dot.exclude { background:#ff7185; }
+    main { max-width:1580px; min-width:0; width:100%; margin:0 auto; padding:22px; }
+    h1 { font-size:25px; margin:0; line-height:1.2; }
+    h2 { font-size:18px; margin:0 0 10px; }
+    .muted { color:var(--muted); }
+    .case-header { display:flex; flex-wrap:wrap; gap:15px; justify-content:space-between; align-items:flex-start; }
+    .case-header p { margin:7px 0 0; color:var(--muted); }
+    .pill-row { display:flex; flex-wrap:wrap; gap:6px; margin:13px 0; }
+    .pill { border:1px solid var(--line); border-radius:999px; padding:4px 9px; color:#c7d7e8; background:#172437; font-size:12px; }
+    .warning { border-left:3px solid var(--warn); background:#302818; padding:9px 12px; margin:8px 0; border-radius:0 8px 8px 0; color:#ffe6b5; }
+    .card { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:16px; margin-top:16px; }
+    .toolbar { display:grid; grid-template-columns:minmax(250px,1fr) minmax(220px,1fr); gap:15px 25px; align-items:center; }
+    .segmented { display:flex; flex-wrap:wrap; gap:6px; }
+    .control-row { display:flex; align-items:center; gap:9px; }
+    .control-row label { min-width:100px; color:var(--muted); font-size:13px; }
+    .control-row output { min-width:48px; text-align:right; font-variant-numeric:tabular-nums; }
+    .slice-row { display:flex; gap:8px; align-items:center; }
+    .slice-row input { flex:1; }
+    .legend { display:flex; flex-wrap:wrap; gap:11px 16px; color:var(--muted); font-size:12px; margin-top:11px; }
+    .swatch { display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:4px; }
+    .scan-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin-top:16px; }
+    .scan-card { background:#0a101a; border:1px solid var(--line); border-radius:12px; padding:10px; min-width:0; }
+    .scan-head { display:flex; justify-content:space-between; align-items:center; padding:0 3px 8px; }
+    .scan-head strong { letter-spacing:.04em; }
+    .scan-card canvas { display:block; width:100%; height:auto; max-height:470px; object-fit:contain; background:black; image-rendering:auto; }
+    body.pixelated .scan-card canvas { image-rendering:pixelated; }
+    .scan-card.expanded { position:fixed; inset:4vh 5vw; z-index:20; overflow:auto; box-shadow:0 0 0 100vmax #000c; display:flex; flex-direction:column; }
+    .scan-card.expanded canvas { width:100%; height:calc(86vh - 75px); max-height:none; object-fit:contain; margin:auto; }
+    .review-grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(280px,.8fr); gap:20px; }
+    .checklist { display:grid; gap:10px; }
+    .check { display:flex; align-items:flex-start; gap:10px; padding:8px 0; border-bottom:1px solid #233249; }
+    .form-row { margin:0 0 13px; }
+    .form-row label { display:block; font-weight:650; margin-bottom:5px; }
+    .statusline { min-height:23px; margin:9px 0 0; color:var(--accent); }
+    .statusline.error { color:var(--red); }
+    .fine { font-size:12px; color:var(--muted); }
+    details.file-details { margin:10px 0 0; background:#101b2b; border:1px solid var(--line); border-radius:10px; padding:9px 12px; }
+    details.file-details summary { cursor:pointer; font-weight:650; }
+    .file-list { display:grid; grid-template-columns:80px minmax(0,1fr); gap:5px 12px; margin-top:10px; font-size:12px; }
+    .file-list code { overflow-wrap:anywhere; color:#c7d7e8; }
+    .loading { display:none; padding:15px; color:var(--accent); }
+    .footer-tools { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+    @media (max-width:960px) { .layout { grid-template-columns:1fr; } aside { border-right:0; border-bottom:1px solid var(--line); } .case-groups { display:flex; overflow:auto; gap:8px; } .cohort-group { min-width:210px; } .toolbar, .review-grid { grid-template-columns:1fr; } }
+    @media (max-width:620px) { main { padding:13px; } .topbar { padding:12px; } .brand { font-size:16px; } .summary { font-size:12px; } .scan-grid { grid-template-columns:1fr; } .card { padding:13px; } .slice-row button { padding:7px; } }
+  </style>
+</head>
+<body>
+  <header class="topbar"><div class="brand">CALM Glioma <small>Expert MRI technical review · 15 selected cases</small></div><div class="summary" id="summary">Loading cases…</div></header>
+  <div class="layout">
+    <aside><div class="aside-title">Technical sample</div><div class="case-groups" id="caseList"></div></aside>
+    <main>
+      <div class="case-header"><div><h1 id="caseTitle">Loading…</h1><p id="caseSubtitle"></p></div><button id="nextUnreviewed">Next unreviewed →</button></div>
+      <div class="pill-row" id="metadata"></div>
+      <div id="warnings"></div>
+      <details class="file-details"><summary>Selected files, labels and source IDs</summary><div id="fileDetails"></div></details>
+      <section class="card" aria-label="Slice controls">
+        <div class="toolbar">
+          <div><h2>Explore volume</h2><div class="segmented" id="planeButtons"><button data-plane="axial" class="active">Axial</button><button data-plane="coronal">Coronal</button><button data-plane="sagittal">Sagittal</button></div></div>
+          <div><div class="slice-row"><button id="prevSlice" aria-label="Previous slice">−</button><input id="slice" type="range" min="0" max="154" value="77" aria-label="Slice index"><button id="nextSlice" aria-label="Next slice">+</button><button id="playSlices" title="Advance one slice at a time">▶ Play</button><button id="tumorCenter" title="Go to median tumor location">Tumor center</button></div><div class="fine" id="sliceLabel"></div></div>
+          <div class="control-row"><label for="opacity">Mask opacity</label><input id="opacity" type="range" min="0" max="90" value="48"><output id="opacityValue">48%</output></div>
+          <div class="control-row"><label for="contrast">Contrast</label><input id="contrast" type="range" min="50" max="250" value="100"><output id="contrastValue">100%</output></div>
+          <div class="control-row"><label for="brightness">Brightness</label><input id="brightness" type="range" min="-80" max="80" value="0"><output id="brightnessValue">0</output></div>
+          <div class="fine"><label><input id="smoothResize" type="checkbox" checked> Smooth screen resizing</label> · Scroll over an image or use ← / → to move one slice. Switching planes keeps the same 3D cursor; Expand gives a larger view.</div>
+          <div class="fine warning" id="utswAssistWrap" style="display:none"><label><input id="utswAssist" type="checkbox" checked> UTSW orthogonal display assist</label><div>Applies a light 3×3 MRI-only screen filter in coronal and sagittal views. The mask remains on its exact slice. Turn this off to judge native texture and artifacts before saving a Pass.</div></div>
+        </div>
+        <div class="legend"><span><i class="swatch" style="background:#ff647b"></i>1 · necrotic/nonenhancing core</span><span><i class="swatch" style="background:#f5a623"></i>2 · edema/FLAIR abnormality</span><span><i class="swatch" style="background:#39d5e5"></i>4 · enhancing tumor</span><span id="orientationGuide">RAS display</span></div>
+      </section>
+      <div class="loading" id="loading">Loading image volume…</div>
+      <section class="scan-grid" id="scanGrid" aria-label="Synchronized MRI views">
+        <div class="scan-card"><div class="scan-head"><strong>T1</strong><button class="expand">Expand</button></div><canvas data-channel="0"></canvas></div>
+        <div class="scan-card"><div class="scan-head"><strong>T1ce</strong><button class="expand">Expand</button></div><canvas data-channel="1"></canvas></div>
+        <div class="scan-card"><div class="scan-head"><strong>T2</strong><button class="expand">Expand</button></div><canvas data-channel="2"></canvas></div>
+        <div class="scan-card"><div class="scan-head"><strong>FLAIR</strong><button class="expand">Expand</button></div><canvas data-channel="3"></canvas></div>
+      </section>
+      <p class="fine">MRI panes are 8-bit percentile-windowed display copies for navigation; mask labels are exact. Smooth resizing changes display only. Use the original NIfTI files for any ambiguous finding.</p>
+      <section class="card" aria-label="Expert decision">
+        <h2>Record expert review</h2>
+        <p class="muted" id="savedStatus">No decision saved for this case.</p>
+        <div class="review-grid">
+          <div class="checklist" id="checks">
+            <label class="check"><input type="checkbox" data-check="identity"><span>Patient and baseline exam match the intended case.</span></label>
+            <label class="check"><input type="checkbox" data-check="all_sequences"><span>T1, T1ce, T2 and FLAIR are present and assigned correctly.</span></label>
+            <label class="check"><input type="checkbox" data-check="three_planes"><span>I inspected the volume in axial, coronal and sagittal planes.</span></label>
+            <label class="check"><input type="checkbox" data-check="registration"><span>The four image channels are aligned adequately across the volume.</span></label>
+            <label class="check"><input type="checkbox" data-check="mask"><span>The selected mask has acceptable anatomy, coverage and labels.</span></label>
+            <label class="check"><input type="checkbox" data-check="artifacts"><span>No artifacts or preprocessing defects require exclusion.</span></label>
+          </div>
+          <div>
+            <div class="form-row"><label for="reviewer">Reviewer name</label><input id="reviewer" autocomplete="name" placeholder="Your name"></div>
+            <div class="form-row"><label for="decision">Decision</label><select id="decision"><option value="">Choose a decision</option><option value="pass">Pass technical QC</option><option value="needs_review">Needs follow-up</option><option value="exclude">Exclude case</option></select></div>
+            <div class="form-row"><label for="notes">Notes</label><textarea id="notes" placeholder="Describe any concern, especially for a flagged case."></textarea></div>
+            <button id="saveReview" class="primary">Save decision</button><p class="statusline" id="saveStatus" role="status"></p>
+          </div>
+        </div>
+        <p class="fine" id="storageHelp">Decisions are saved locally in <code>reports/expert_review.json</code> and tied to the selected file hashes. This page uses display copies; the original NIfTI files remain unchanged.</p>
+        <div class="footer-tools"><button id="exportReviews">Download review JSON backup</button><button id="importReviews">Restore review JSON</button><input id="importFile" type="file" accept="application/json,.json" hidden></div>
+      </section>
+    </main>
+  </div>
+<!-- REVIEW_BUNDLE_DATA -->
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const offlineBundle = Boolean($('embeddedManifest'));
+  const checks = ['identity','all_sequences','three_planes','registration','mask','artifacts'];
+  const colors = {1:[255,100,123],2:[245,166,35],4:[57,213,229]};
+  const planes = {axial:{axis:2,name:'z',guide:'Axial · left=L, right=R, top=A'},coronal:{axis:1,name:'y',guide:'Coronal · left=L, right=R, top=S'},sagittal:{axis:0,name:'x',guide:'Sagittal · left=P, right=A, top=S'}};
+  const state = {manifest:null,cases:[],reviews:{},current:null,volume:null,plane:'axial',slice:0,cursor:[120,120,77],playTimer:null,lastWheel:0,dirty:false,loadToken:0};
+  const canvases = [...document.querySelectorAll('canvas[data-channel]')];
+  const human = {pass:'Pass',needs_review:'Needs follow-up',exclude:'Excluded'};
+  function escapeHtml(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+  function knownValue(value) { return value != null && !['', 'unknown', 'na', 'n/a'].includes(String(value).trim().toLowerCase()); }
+  function shortId(c) { return knownValue(c.source_exam_id) ? c.source_exam_id : c.source_patient_id; }
+  function currentReview() { return state.current && state.reviews[state.current.id]; }
+  function markDirty() { state.dirty = true; $('saveStatus').textContent = 'Unsaved changes'; $('saveStatus').classList.remove('error'); }
+  function renderList() {
+    const groups = new Map();
+    for (const c of state.cases) { if (!groups.has(c.dataset)) groups.set(c.dataset, []); groups.get(c.dataset).push(c); }
+    $('caseList').innerHTML = [...groups].map(([group,cases]) => `<div class="cohort-group"><div class="cohort-title">${escapeHtml(group)}</div>${cases.map(c => {
+      const review = state.reviews[c.id];
+      return `<button class="case-btn ${state.current?.id===c.id?'active':''}" data-case="${escapeHtml(c.id)}"><span><span class="case-name">${escapeHtml(shortId(c))}</span><span class="case-sub">${escapeHtml(c.label)}</span></span><span class="dot ${review?.decision||''}" title="${escapeHtml(review ? human[review.decision] : 'Not reviewed')}"></span></button>`;
+    }).join('')}</div>`).join('');
+    document.querySelectorAll('[data-case]').forEach(b => b.addEventListener('click', () => selectCase(b.dataset.case)));
+    const vals = Object.values(state.reviews);
+    const passed = vals.filter(r => r.decision==='pass').length;
+    $('summary').textContent = `${vals.length}/${state.cases.length} reviewed · ${passed} passed`;
+  }
+  function renderCaseInfo(c) {
+    $('caseTitle').textContent = shortId(c);
+    $('caseSubtitle').textContent = `${c.dataset} · ${knownValue(c.diagnosis_original) ? c.diagnosis_original : c.label} · Grade ${c.grade_original || 'unknown'} · IDH ${c.idh_status || 'unknown'}`;
+    const fields = [`${c.baseline} exam`,c.label,c.mask_variant,`Tumor voxels: ${Object.entries(c.label_counts).filter(([k])=>k!=='0').reduce((n,[,v])=>n+v,0).toLocaleString()}`];
+    $('metadata').innerHTML = fields.map(s => `<span class="pill">${escapeHtml(s)}</span>`).join('');
+    $('warnings').innerHTML = c.warnings.map(s => `<div class="warning">${escapeHtml(s)}</div>`).join('');
+    const files=Object.entries(c.selected_files).map(([modality,info])=>`<span>${escapeHtml(modality)}</span><code>${escapeHtml(info.path)}<br>SHA256 ${escapeHtml(info.sha256)}</code>`).join('');
+    $('fileDetails').innerHTML=`<p class="fine">Original subject: ${escapeHtml(c.source_patient_id)} · Original exam: ${knownValue(c.source_exam_id) ? escapeHtml(c.source_exam_id) : 'not supplied'} · Label counts: ${escapeHtml(JSON.stringify(c.label_counts))}</p><div class="file-list">${files}</div>`;
+  }
+  function fillReview() {
+    const r = currentReview();
+    let remembered='';
+    try { remembered=localStorage.getItem('calmReviewer') || ''; } catch (_) { /* Private/file mode may disable storage. */ }
+    $('reviewer').value = r?.reviewer || remembered;
+    $('decision').value = r?.decision || '';
+    $('notes').value = r?.notes || '';
+    for (const key of checks) document.querySelector(`[data-check="${key}"]`).checked = r?.checks?.[key] === true;
+    $('savedStatus').textContent = r ? `Saved ${human[r.decision]} by ${r.reviewer} · ${new Date(r.reviewed_at_utc).toLocaleString()}` : 'No decision saved for this case.';
+    $('saveStatus').textContent = '';
+    $('saveStatus').classList.remove('error');
+    state.dirty = false;
+  }
+  async function selectCase(id) {
+    if (state.dirty && !confirm('Discard unsaved changes for this case?')) return;
+    const c = state.cases.find(x => x.id===id);
+    if (!c) return;
+    stopPlay();
+    const token = ++state.loadToken;
+    state.current = c;
+    state.volume = null;
+    state.plane = 'axial';
+    state.cursor = [...c.center];
+    renderCaseInfo(c);
+    fillReview();
+    renderList();
+    setPlane('axial', true);
+    $('loading').style.display = 'block';
+    $('loading').textContent = 'Loading image volume…';
+    try {
+      if (!('DecompressionStream' in window)) throw new Error('This browser lacks gzip decompression. Open the local page in a current Chrome, Firefox, or Safari.');
+      const embedded = [...document.querySelectorAll('[data-asset]')].find(node=>node.dataset.asset===c.asset);
+      let compressed;
+      if (embedded) {
+        const binary=atob(embedded.textContent.trim());
+        const packed=new Uint8Array(binary.length);
+        for (let i=0;i<binary.length;i++) packed[i]=binary.charCodeAt(i);
+        compressed=new Blob([packed]).stream();
+      } else {
+        const response = await fetch(c.asset);
+        if (!response.ok) throw new Error(`Volume request failed (${response.status})`);
+        compressed=response.body;
+      }
+      const bytes = new Uint8Array(await new Response(compressed.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+      if (token !== state.loadToken) return;
+      const voxels = c.shape.reduce((a,b)=>a*b,1);
+      if (bytes.length !== voxels * 5) throw new Error('Unexpected volume byte count');
+      state.volume = bytes;
+      $('loading').style.display = 'none';
+      renderImages();
+    } catch (err) { if (token===state.loadToken) $('loading').textContent = `Could not load ${shortId(c)}: ${err.message}`; }
+  }
+  function setPlane(plane, center=false) {
+    stopPlay();
+    state.plane = plane;
+    document.querySelectorAll('[data-plane]').forEach(b => b.classList.toggle('active',b.dataset.plane===plane));
+    const c=state.current;
+    if (!c) return;
+    const axis=planes[plane].axis;
+    $('slice').max = c.shape[axis]-1;
+    if (center) state.cursor = [...c.center];
+    state.slice = state.cursor[axis];
+    $('slice').value=state.slice;
+    $('orientationGuide').textContent=planes[plane].guide;
+    renderImages();
+  }
+  function setSlice(value) {
+    if (!state.current) return;
+    state.slice=Math.max(0,Math.min(state.current.shape[planes[state.plane].axis]-1,Number(value)));
+    state.cursor[planes[state.plane].axis]=state.slice;
+    $('slice').value=state.slice;
+    renderImages();
+  }
+  function renderImages() {
+    if (!state.current) return;
+    const {shape} = state.current;
+    const assistAvailable=state.current.dataset==='UTSW-Glioma' && state.plane!=='axial';
+    $('utswAssistWrap').style.display=assistAvailable?'block':'none';
+    const assist=assistAvailable && $('utswAssist').checked;
+    $('sliceLabel').textContent = `${state.plane} · ${planes[state.plane].name} = ${state.slice} / ${shape[planes[state.plane].axis]-1} · linked RAS cursor (${state.cursor.join(', ')})${assist?' · display assist ON':''}`;
+    $('opacityValue').textContent=$('opacity').value+'%';
+    $('contrastValue').textContent=$('contrast').value+'%';
+    $('brightnessValue').textContent=$('brightness').value;
+    if (!state.volume) return;
+    const [X,Y,Z]=shape, voxels=X*Y*Z, maskOffset=4*voxels;
+    const opacity=Number($('opacity').value)/100, contrast=Number($('contrast').value)/100, brightness=Number($('brightness').value);
+    const width=state.plane==='sagittal'?Y:X;
+    const height=state.plane==='axial'?Y:Z;
+    const horizontalStride=state.plane==='coronal'?Y*Z:Z;
+    for (let channel=0;channel<4;channel++) {
+      const canvas=canvases[channel], ctx=canvas.getContext('2d',{alpha:false});
+      if (canvas.width!==width) canvas.width=width;
+      if (canvas.height!==height) canvas.height=height;
+      const img=ctx.createImageData(width,height), out=img.data;
+      let outPos=0;
+      for (let row=0;row<height;row++) for (let col=0;col<width;col++) {
+        let x,y,z;
+        if (state.plane==='axial') { x=col;y=Y-1-row;z=state.slice; }
+        else if (state.plane==='coronal') { x=col;y=state.slice;z=Z-1-row; }
+        else { x=state.slice;y=col;z=Z-1-row; }
+        const index=(x*Y+y)*Z+z;
+        let raw=state.volume[channel*voxels+index];
+        if (assist && raw!==0) {
+          let total=0, weightTotal=0;
+          for (let dv=-1;dv<=1;dv++) {
+            const rr=row+dv;if(rr<0||rr>=height)continue;
+            for (let du=-1;du<=1;du++) {
+              const cc=col+du;if(cc<0||cc>=width)continue;
+              const value=state.volume[channel*voxels+index+du*horizontalStride-dv];
+              if(value===0)continue;
+              const weight=(du===0?2:1)*(dv===0?2:1);
+              total+=value*weight;weightTotal+=weight;
+            }
+          }
+          raw=total/weightTotal;
+        }
+        const gray=Math.max(0,Math.min(255,Math.round((raw-128)*contrast+128+brightness)));
+        const label=state.volume[maskOffset+index], color=colors[label];
+        if (color && opacity>0) {
+          out[outPos++]=Math.round(gray*(1-opacity)+color[0]*opacity);
+          out[outPos++]=Math.round(gray*(1-opacity)+color[1]*opacity);
+          out[outPos++]=Math.round(gray*(1-opacity)+color[2]*opacity);
+        } else { out[outPos++]=gray;out[outPos++]=gray;out[outPos++]=gray; }
+        out[outPos++]=255;
+      }
+      ctx.putImageData(img,0,0);
+      const cross = state.plane==='axial' ? [state.cursor[0],Y-1-state.cursor[1]] : state.plane==='coronal' ? [state.cursor[0],Z-1-state.cursor[2]] : [state.cursor[1],Z-1-state.cursor[2]];
+      ctx.strokeStyle='rgba(115,216,206,.72)';ctx.lineWidth=1;
+      ctx.beginPath();ctx.moveTo(cross[0]+.5,0);ctx.lineTo(cross[0]+.5,height);ctx.moveTo(0,cross[1]+.5);ctx.lineTo(width,cross[1]+.5);ctx.stroke();
+    }
+  }
+  function stopPlay() { if (state.playTimer) clearInterval(state.playTimer);state.playTimer=null;$('playSlices').textContent='▶ Play'; }
+  function togglePlay() {
+    if (!state.current || !state.volume) return;
+    if (state.playTimer) return stopPlay();
+    $('playSlices').textContent='❚❚ Pause';
+    state.playTimer=setInterval(()=>{
+      const max=state.current.shape[planes[state.plane].axis]-1;
+      if (state.slice>=max) return stopPlay();
+      setSlice(state.slice+1);
+    },170);
+  }
+  async function saveReview() {
+    if (!state.current) return;
+    const data={case_id:state.current.id,reviewer:$('reviewer').value,decision:$('decision').value,notes:$('notes').value,checks:{}};
+    for (const key of checks) data.checks[key]=document.querySelector(`[data-check="${key}"]`).checked;
+    const status=$('saveStatus');status.classList.remove('error');status.textContent='Saving…';
+    $('saveReview').disabled=true;
+    try {
+      let saved;
+      if (offlineBundle) {
+        const name=data.reviewer.trim(), notes=data.notes.trim();
+        if (!name || name.length>120) throw new Error('Enter your name (up to 120 characters)');
+        if (!['pass','needs_review','exclude'].includes(data.decision)) throw new Error('Choose a decision');
+        if (data.decision==='pass' && !checks.every(key=>data.checks[key])) throw new Error('Complete every review check before marking Pass');
+        if (data.decision!=='pass' && !notes) throw new Error('Explain what needs follow-up or why the case is excluded');
+        saved={case_id:data.case_id,reviewer:name,decision:data.decision,notes,checks:data.checks,reviewed_at_utc:new Date().toISOString(),selected_file_sha256:Object.fromEntries(Object.entries(state.current.selected_files).map(([key,val])=>[key,val.sha256])),review_asset_sha256:state.current.asset_sha256,mask_variant:state.current.mask_variant};
+        state.reviews[data.case_id]=saved;
+        try { localStorage.setItem('calmReviewsV1',JSON.stringify(state.reviews)); } catch (_) { /* Export remains available. */ }
+      } else {
+        const response=await fetch('/api/reviews',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+        const result=await response.json();
+        if (!response.ok) throw new Error(result.error||'Save failed');
+        saved=result.saved;
+        state.reviews[data.case_id]=saved;
+      }
+      try { localStorage.setItem('calmReviewer',saved.reviewer); } catch (_) { /* Optional convenience only. */ }
+      state.dirty=false;
+      fillReview();
+      status.textContent=offlineBundle?'Decision saved in this browser. Download the JSON before leaving.':'Decision saved locally.';
+      renderList();
+    } catch (err) {status.textContent=err.message;status.classList.add('error');}
+    finally {$('saveReview').disabled=false;}
+  }
+  function nextUnreviewed() {
+    const c=state.cases.find(c=>!state.reviews[c.id]);
+    if (c) selectCase(c.id); else $('saveStatus').textContent='All cases have a saved decision.';
+  }
+  function exportReviews() {
+    const blob=new Blob([JSON.stringify({schema_version:1,reviews:state.reviews},null,2)],{type:'application/json'});
+    const url=URL.createObjectURL(blob), link=document.createElement('a');
+    link.href=url;link.download=offlineBundle?'expert_review.json':'expert_review_backup.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }
+  function validReview(caseInfo, review) {
+    return review && review.case_id===caseInfo.id && review.review_asset_sha256===caseInfo.asset_sha256 &&
+      Object.entries(caseInfo.selected_files).every(([key,val])=>review.selected_file_sha256?.[key]===val.sha256) &&
+      ['pass','needs_review','exclude'].includes(review.decision);
+  }
+  function restoreReviews(document) {
+    if (!document || typeof document.reviews!=='object') throw new Error('Not a review JSON file');
+    const accepted={};
+    for (const c of state.cases) {
+      const review=document.reviews[c.id];
+      if (validReview(c,review)) accepted[c.id]=review;
+    }
+    if (!Object.keys(accepted).length) throw new Error('No matching reviews for the current image bundle');
+    state.reviews=accepted;
+    if (offlineBundle) try {localStorage.setItem('calmReviewsV1',JSON.stringify(accepted));} catch (_) { /* Export remains available. */ }
+    fillReview();renderList();
+    $('saveStatus').textContent=`Restored ${Object.keys(accepted).length} matching decision(s).`;
+  }
+  document.querySelectorAll('[data-plane]').forEach(b=>b.addEventListener('click',()=>setPlane(b.dataset.plane,false)));
+  $('slice').addEventListener('input',e=>setSlice(e.target.value));
+  $('prevSlice').addEventListener('click',()=>setSlice(state.slice-1));
+  $('nextSlice').addEventListener('click',()=>setSlice(state.slice+1));
+  $('tumorCenter').addEventListener('click',()=>{if(state.current)setPlane(state.plane,true);});
+  $('playSlices').addEventListener('click',togglePlay);
+  $('smoothResize').addEventListener('change',e=>document.body.classList.toggle('pixelated',!e.target.checked));
+  $('utswAssist').addEventListener('change',renderImages);
+  for (const id of ['opacity','contrast','brightness']) $(id).addEventListener('input',renderImages);
+  canvases.forEach(canvas=>canvas.addEventListener('wheel',e=>{e.preventDefault();const now=performance.now();if(now-state.lastWheel<75)return;state.lastWheel=now;setSlice(state.slice+Math.sign(e.deltaY));},{passive:false}));
+  document.querySelectorAll('.expand').forEach(b=>b.addEventListener('click',()=>{const card=b.closest('.scan-card');card.classList.toggle('expanded');b.textContent=card.classList.contains('expanded')?'Close':'Expand';}));
+  document.addEventListener('keydown',e=>{if (['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)) return;if (e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();setSlice(state.slice+(e.key==='ArrowRight'?1:-1));}if(e.key==='Escape'){document.querySelectorAll('.scan-card.expanded').forEach(card=>{card.classList.remove('expanded');card.querySelector('.expand').textContent='Expand';});}});
+  for (const el of document.querySelectorAll('#checks input, #reviewer, #decision, #notes')) el.addEventListener('input',markDirty);
+  $('saveReview').addEventListener('click',saveReview);
+  $('nextUnreviewed').addEventListener('click',nextUnreviewed);
+  $('exportReviews').addEventListener('click',exportReviews);
+  $('importReviews').addEventListener('click',()=>$('importFile').click());
+  $('importFile').addEventListener('change',async e=>{
+    const file=e.target.files?.[0];if(!file)return;
+    try {restoreReviews(JSON.parse(await file.text()));$('saveStatus').classList.remove('error');}
+    catch(err){$('saveStatus').textContent=err.message;$('saveStatus').classList.add('error');}
+    e.target.value='';
+  });
+  window.addEventListener('beforeunload',e=>{if(state.dirty){e.preventDefault();e.returnValue='';}});
+  const embeddedManifest=$('embeddedManifest');
+  const metadataPromise=embeddedManifest ? Promise.resolve(JSON.parse(embeddedManifest.textContent)) : fetch('manifest.json').then(r=>{if(!r.ok)throw Error('manifest unavailable');return r.json();});
+  const reviewsPromise=offlineBundle ? Promise.resolve((()=>{try{return {reviews:JSON.parse(localStorage.getItem('calmReviewsV1')||'{}')};}catch(_){return {reviews:{}};}})()) : fetch('/api/reviews').then(r=>{if(!r.ok)throw Error('review API unavailable');return r.json();});
+  if (offlineBundle) {
+    $('storageHelp').innerHTML='Decisions stay in this browser until you download the JSON. When finished, click <b>Download decisions JSON</b> and place the file at <code>reports/expert_review.json</code> so the pipeline can read it. The original NIfTI files remain unchanged.';
+    $('exportReviews').textContent='Download decisions JSON';
+  }
+  Promise.all([metadataPromise,reviewsPromise]).then(([manifest,stored])=>{
+    state.manifest=manifest;state.cases=manifest.cases;state.reviews={};
+    for (const c of state.cases) if (validReview(c,stored.reviews?.[c.id])) state.reviews[c.id]=stored.reviews[c.id];
+    renderList();selectCase(state.cases[0].id);
+  }).catch(err=>{$('caseTitle').textContent='Review page could not start';$('caseSubtitle').textContent=err.message+' · Run python3 scripts/serve_review.py and open the localhost address.';});
+})();
+</script>
+</body>
+</html>

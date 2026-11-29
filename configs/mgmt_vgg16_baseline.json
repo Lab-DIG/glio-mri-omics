@@ -1,0 +1,31 @@
+{
+  "written_utc": "2026-11-01T06:51:56Z",
+  "status": "pre-specified before any run; post hoc relative to the UCSF openings; CV only (no development-test or UCSF scoring without a dated amendment and user approval)",
+  "question": "Does a literature-style 2D baseline (github.com/freddy-oulia/MGMT_Promoter_Methylation_Prediction: ImageNet VGG16 on central slices, one sequence; README reports validation AUC 0.6422 as the best of 192 configurations on RSNA-MICCAI 2021) predict MGMT under the project's 5x5 CV?",
+  "source_commit_note": "repo HEAD as of 2026-11-01 (last commit 2026-04-06); model = vgg16.py MyVGG16(number_channel=n_slices, type_fusion=None, number_modality=1, transfer_learning=True)",
+  "faithful_to_source": {
+    "model": "torchvision VGG16 IMAGENET1K_V1; conv features frozen except a new trainable first conv with n_slices input channels; ImageNet classifier FC layers trainable; last layer Linear(4096, 2)",
+    "input": "brain bounding box (all-zero planes removed in every axis), central n_slices slices, each slice resized to 224x224 (cv2 INTER_AREA), z-score over the whole resulting stack, zero padding if fewer slices",
+    "loss_optimiser": "CrossEntropyLoss (unweighted), Adam lr 1e-5, batch 64, shuffle",
+    "early_stopping": "monitor validation accuracy, patience 50, at most 500 epochs, restore best-epoch weights"
+  },
+  "deviations": [
+    "early stopping uses an inner 20% hold-out of each outer training fold (stratified cohort x MGMT, seed 1000 + 100 r + k), never the outer evaluation fold (the source early-stops on the reported fold)",
+    "scores are softmax P(methylated), not argmax labels, so AUROC ranks patients",
+    "axial = slices along the superior-inferior axis of the 1 mm LPS NIfTI volumes (the source's plane naming after sitk DICOMOrient('LAS') + GetArrayFromImage is ambiguous)",
+    "NIfTI (skull-stripped, BraTS grid) instead of RSNA DICOM; mixed-precision (autocast fp16) training for speed",
+    "one training seed per fold (42 + 100 r + k), as the project's image runs"
+  ],
+  "configs": [
+    {"id": "V01", "sequence": "t1ce", "plane": "axial", "n_slices": 16, "transfer_learning": true, "primary": true},
+    {"id": "V02", "sequence": "flair", "plane": "axial", "n_slices": 16, "transfer_learning": true, "primary": false}
+  ],
+  "protocol": "the 483 development patients (train + validation, IDH-mutant included), the 5x5 outer folds of scripts/mgmt_cv.py (seed 42 + r, strata cohort x MGMT); primary metric mean within-cohort AUROC (UTSW, UPenn) averaged over repeats; CI = within-cohort patient bootstrap of repeat-averaged scores (2000 draws, seed 20261101)",
+  "comparisons": [
+    "absolute: primary with 95% CI and within-cohort label-permutation p (1000 permutations)",
+    "paired delta vs age + sex on the same folds",
+    "paired delta vs I06 (SSL frozen encoder + head, all 483) at its fixed 25 epochs",
+    "paired delta vs C005 (NeuroVFM-pretrained embedding student)"
+  ],
+  "decision_rule": "Reported as a literature-style baseline either way. It counts as better than the project's models only if V01 (or V02, Holm over the 2) beats both I06 and C005 with a paired 95% CI excluding 0."
+}

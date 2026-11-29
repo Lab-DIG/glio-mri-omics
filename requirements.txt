@@ -1,0 +1,7 @@
+# Versions verified in this workspace; use a separate environment if installing.
+numpy==1.26.4
+nibabel==5.3.3
+pytest==7.4.4
+matplotlib>=3.5,<4
+pandas==1.4.4
+openpyxl==3.1.5

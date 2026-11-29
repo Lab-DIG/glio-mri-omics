@@ -1,0 +1,14 @@
+{
+  "dataset": "UCSF-PDGM",
+  "release": "unknown",
+  "source_url": "https://www.cancerimagingarchive.net/collection/ucsf-pdgm/",
+  "retrieved_at": "unknown",
+  "mapping_reviewed": false,
+  "evidence_url": "",
+  "delimiter": ",",
+  "columns": {},
+  "documented_constants": {},
+  "constant_evidence": {},
+  "value_maps": {},
+  "label_mapping_version": "unreviewed-v0"
+}

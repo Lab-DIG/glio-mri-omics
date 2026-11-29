@@ -1,0 +1,15 @@
+{
+  "backbone": "resnet18_vicreg",
+  "sequences": ["t1ce", "flair"],
+  "input_size": [64, 64, 48],
+  "batch_size": 4,
+  "epochs": 5,
+  "learning_rate": 0.0001,
+  "weight_decay": 0.00001,
+  "noise_std": 0.02,
+  "invariance_weight": 25.0,
+  "variance_weight": 25.0,
+  "covariance_weight": 1.0,
+  "seed": 42,
+  "workers": 6
+}
